@@ -230,10 +230,23 @@ else if(+nh.value>0){const v=nh.value*a/b;nw.value=Math.round(v);r2.innerHTML=`W
 nw.addEventListener('input',()=>r2c('w'));nh.addEventListener('input',()=>r2c('h'));r1c();r2c('w');
 </script>""")
 
-SUB_IO = """<label>Paste subtitles or choose a file <input type="file" id="file" accept=".srt,.vtt,text/plain"></label>
-<textarea id="inp" rows="10" placeholder="1
+SRT_SAMPLE = """1
 00:00:01,000 --> 00:00:03,500
-Hello and welcome!"></textarea>"""
+Hello and welcome!
+
+2
+00:00:04,000 --> 00:00:06,000
+Let's get started.
+"""
+FAST_CUE = """
+3
+00:00:06,500 --> 00:00:07,000
+This line is much too long to read in half a second
+"""
+def subtitle_input(sample):
+    return '<label>Paste subtitles or choose a file <input type="file" id="file" accept=".srt,.vtt,text/plain"></label>\n<textarea id="inp" rows="10" aria-label="Subtitle input" placeholder="Paste SRT or VTT subtitles here">' + html.escape(sample) + '</textarea>'
+
+SUB_IO = subtitle_input(SRT_SAMPLE)
 SUB_JS = """
 function readFile(){const f=file.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{inp.value=r.result;window.fname=f.name;go()};r.readAsText(f)}
 file.addEventListener('change',readFile);
@@ -251,7 +264,7 @@ t["srt-to-vtt-converter"] = (f"""
 <div class="tool">
 {SUB_IO}
 <div class="row2"><label>Convert to<select id="mode"><option value="vtt">WebVTT (.vtt)</option><option value="srt">SubRip (.srt)</option></select></label>
-<div class="btns"><button id="dl" class="primary">Download file</button><button id="cp">Copy</button></div></div>
+<div class="btns"><button id="dl" class="primary">Download file</button><button id="cp">Copy</button><button id="clear">Clear</button></div></div>
 <textarea id="outp" rows="10" readonly></textarea>
 <p class="muted" id="info"></p>
 </div>
@@ -276,6 +289,7 @@ outp.value=(m==='vtt'?'WEBVTT\\n\\n':'')+res.join('\\n\\n')+'\\n';info.textConte
 [inp,mode].forEach(e=>e.addEventListener('input',go));
 dl.onclick=()=>{{const base=(window.fname||'subtitles').replace(/\\.(srt|vtt|txt)$/i,'');download(outp.value,base+'.'+mode.value)}};
 cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+document.getElementById('clear').onclick=()=>{{inp.value='';file.value='';window.fname='';go();inp.focus()}};
 go();
 </script>""")
 
@@ -285,7 +299,7 @@ t["subtitle-time-shifter"] = (f"""
 <div class="tool">
 {SUB_IO}
 <div class="row2"><label>Shift by (seconds, use minus for earlier)<input type="number" id="sh" step="0.1" value="1.5"></label>
-<div class="btns"><button id="dl" class="primary">Download file</button><button id="cp">Copy</button></div></div>
+<div class="btns"><button id="dl" class="primary">Download file</button><button id="cp">Copy</button><button id="clear">Clear</button></div></div>
 <textarea id="outp" rows="10" readonly></textarea>
 <p class="muted" id="info"></p>
 </div>
@@ -306,6 +320,7 @@ info.textContent=inp.value.trim()?n+' cues shifted by '+(off/1000)+' s.':'Paste 
 [inp,sh].forEach(e=>e.addEventListener('input',go));
 dl.onclick=()=>{{const nm=window.fname||(inp.value.trim().startsWith('WEBVTT')?'subtitles.vtt':'subtitles.srt');download(outp.value,nm.replace(/(\\.\\w+)$/,'-shifted$1'))}};
 cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+document.getElementById('clear').onclick=()=>{{inp.value='';file.value='';window.fname='';go();inp.focus()}};
 go();
 </script>""")
 
@@ -431,14 +446,15 @@ t["youtube-chapters-checker"] = ("""
 <h1>YouTube Chapters Checker &amp; Formatter</h1>
 <p class="lead">Paste your chapter list and this tool checks it against YouTube's chapter rules, sorts it, fixes formatting and gives you a clean list to paste into your description.</p>
 <div class="tool">
-<textarea id="inp" rows="9" placeholder="0:00 Intro
+<textarea id="inp" rows="9" aria-label="Chapter timestamps" placeholder="Paste timestamps, one per line">0:00 Intro
 1:25 Setting up the project
 4:10 Generating the first clip
-9:42 Final export"></textarea>
-<label>Video length (optional, mm:ss or h:mm:ss)<input id="vl" placeholder="12:30"></label>
+9:42 Final export
+</textarea>
+<label>Video length (optional, mm:ss or h:mm:ss)<input id="vl" placeholder="12:30" value="12:30"></label>
 <div class="result" id="checks"></div>
 <textarea id="outp" rows="9" readonly></textarea>
-<button id="cp" class="primary">Copy chapters</button>
+<button id="cp" class="primary">Copy chapters</button><button id="clear">Clear</button>
 </div>
 <h2>YouTube's chapter requirements</h2>
 <ul>
@@ -467,6 +483,7 @@ if(len!=null&&rows[rows.length-1][0]>=len)issues.push('A chapter starts after th
 checks.innerHTML=(issues.length?'<strong>Fix these:</strong><br>'+issues.map(x=>'✗ '+x).join('<br>'):'<strong>Looks good — ready to paste.</strong>')+'<br>'+ok.map(x=>'✓ '+x).join('<br>');
 outp.value=rows.map(r=>fm(r[0],long)+' '+r[1]).join('\\n')}
 [inp,vl].forEach(e=>e.addEventListener('input',go));cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+document.getElementById('clear').onclick=()=>{inp.value='';go();inp.focus()};
 go();
 </script>""")
 
@@ -474,11 +491,12 @@ t["subtitle-reading-speed-checker"] = (f"""
 <h1>Subtitle Reading Speed Checker</h1>
 <p class="lead">Paste an SRT or VTT file to find cues that flash by too fast to read or have lines that are too long — common problems with auto-generated captions.</p>
 <div class="tool">
-{SUB_IO}
+{subtitle_input(SRT_SAMPLE + FAST_CUE)}
 <div class="row2"><label>Max characters per second<input type="number" id="cps" min="5" value="17"></label>
 <label>Max characters per line<input type="number" id="cpl" min="10" value="42"></label></div>
 <div class="result" id="sum"></div>
 <div id="list"></div>
+<button id="clear">Clear</button>
 </div>
 <h2>What the numbers mean</h2>
 <ul>
@@ -506,6 +524,7 @@ if(probs.length)bad.push(`<li><strong>${{fromMs(ts[0],',')}}</strong> — ${{pro
 sum.innerHTML=n?`<span class="big">${{bad.length}} of ${{n}} cues flagged</span>`:'Paste SRT or VTT subtitles above to check reading speed.';
 list.innerHTML=bad.length?'<ul>'+bad.join('')+'</ul>':''}}
 [inp,cps,cpl].forEach(e=>e.addEventListener('input',go));
+document.getElementById('clear').onclick=()=>{{inp.value='';file.value='';window.fname='';go();inp.focus()}};
 go();
 </script>""")
 

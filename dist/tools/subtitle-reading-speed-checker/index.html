@@ -28,13 +28,23 @@
 <p class="lead">Paste an SRT or VTT file to find cues that flash by too fast to read or have lines that are too long — common problems with auto-generated captions.</p>
 <div class="tool">
 <label>Paste subtitles or choose a file <input type="file" id="file" accept=".srt,.vtt,text/plain"></label>
-<textarea id="inp" rows="10" placeholder="1
-00:00:01,000 --> 00:00:03,500
-Hello and welcome!"></textarea>
+<textarea id="inp" rows="10" aria-label="Subtitle input" placeholder="Paste SRT or VTT subtitles here">1
+00:00:01,000 --&gt; 00:00:03,500
+Hello and welcome!
+
+2
+00:00:04,000 --&gt; 00:00:06,000
+Let&#x27;s get started.
+
+3
+00:00:06,500 --&gt; 00:00:07,000
+This line is much too long to read in half a second
+</textarea>
 <div class="row2"><label>Max characters per second<input type="number" id="cps" min="5" value="17"></label>
 <label>Max characters per line<input type="number" id="cpl" min="10" value="42"></label></div>
 <div class="result" id="sum"></div>
 <div id="list"></div>
+<button id="clear">Clear</button>
 </div>
 <h2>What the numbers mean</h2>
 <ul>
@@ -79,6 +89,7 @@ if(probs.length)bad.push(`<li><strong>${fromMs(ts[0],',')}</strong> — ${probs.
 sum.innerHTML=n?`<span class="big">${bad.length} of ${n} cues flagged</span>`:'Paste SRT or VTT subtitles above to check reading speed.';
 list.innerHTML=bad.length?'<ul>'+bad.join('')+'</ul>':''}
 [inp,cps,cpl].forEach(e=>e.addEventListener('input',go));
+document.getElementById('clear').onclick=()=>{inp.value='';file.value='';window.fname='';go();inp.focus()};
 go();
 </script>
 </body>

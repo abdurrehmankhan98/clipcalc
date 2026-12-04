@@ -27,14 +27,15 @@
 <h1>YouTube Chapters Checker &amp; Formatter</h1>
 <p class="lead">Paste your chapter list and this tool checks it against YouTube's chapter rules, sorts it, fixes formatting and gives you a clean list to paste into your description.</p>
 <div class="tool">
-<textarea id="inp" rows="9" placeholder="0:00 Intro
+<textarea id="inp" rows="9" aria-label="Chapter timestamps" placeholder="Paste timestamps, one per line">0:00 Intro
 1:25 Setting up the project
 4:10 Generating the first clip
-9:42 Final export"></textarea>
-<label>Video length (optional, mm:ss or h:mm:ss)<input id="vl" placeholder="12:30"></label>
+9:42 Final export
+</textarea>
+<label>Video length (optional, mm:ss or h:mm:ss)<input id="vl" placeholder="12:30" value="12:30"></label>
 <div class="result" id="checks"></div>
 <textarea id="outp" rows="9" readonly></textarea>
-<button id="cp" class="primary">Copy chapters</button>
+<button id="cp" class="primary">Copy chapters</button><button id="clear">Clear</button>
 </div>
 <h2>YouTube's chapter requirements</h2>
 <ul>
@@ -71,6 +72,7 @@ if(len!=null&&rows[rows.length-1][0]>=len)issues.push('A chapter starts after th
 checks.innerHTML=(issues.length?'<strong>Fix these:</strong><br>'+issues.map(x=>'✗ '+x).join('<br>'):'<strong>Looks good — ready to paste.</strong>')+'<br>'+ok.map(x=>'✓ '+x).join('<br>');
 outp.value=rows.map(r=>fm(r[0],long)+' '+r[1]).join('\n')}
 [inp,vl].forEach(e=>e.addEventListener('input',go));cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+document.getElementById('clear').onclick=()=>{inp.value='';go();inp.focus()};
 go();
 </script>
 </body>

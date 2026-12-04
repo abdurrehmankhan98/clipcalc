@@ -28,11 +28,16 @@
 <p class="lead">Captions appearing too early or too late? Shift every timestamp in an SRT or VTT file by the same amount and download the fixed file.</p>
 <div class="tool">
 <label>Paste subtitles or choose a file <input type="file" id="file" accept=".srt,.vtt,text/plain"></label>
-<textarea id="inp" rows="10" placeholder="1
-00:00:01,000 --> 00:00:03,500
-Hello and welcome!"></textarea>
+<textarea id="inp" rows="10" aria-label="Subtitle input" placeholder="Paste SRT or VTT subtitles here">1
+00:00:01,000 --&gt; 00:00:03,500
+Hello and welcome!
+
+2
+00:00:04,000 --&gt; 00:00:06,000
+Let&#x27;s get started.
+</textarea>
 <div class="row2"><label>Shift by (seconds, use minus for earlier)<input type="number" id="sh" step="0.1" value="1.5"></label>
-<div class="btns"><button id="dl" class="primary">Download file</button><button id="cp">Copy</button></div></div>
+<div class="btns"><button id="dl" class="primary">Download file</button><button id="cp">Copy</button><button id="clear">Clear</button></div></div>
 <textarea id="outp" rows="10" readonly></textarea>
 <p class="muted" id="info"></p>
 </div>
@@ -70,6 +75,7 @@ info.textContent=inp.value.trim()?n+' cues shifted by '+(off/1000)+' s.':'Paste 
 [inp,sh].forEach(e=>e.addEventListener('input',go));
 dl.onclick=()=>{const nm=window.fname||(inp.value.trim().startsWith('WEBVTT')?'subtitles.vtt':'subtitles.srt');download(outp.value,nm.replace(/(\.\w+)$/,'-shifted$1'))};
 cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+document.getElementById('clear').onclick=()=>{inp.value='';file.value='';window.fname='';go();inp.focus()};
 go();
 </script>
 </body>

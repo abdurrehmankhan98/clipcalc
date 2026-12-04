@@ -28,11 +28,16 @@
 <p class="lead">Convert SubRip (.srt) captions to WebVTT (.vtt) for web players, or VTT back to SRT for editors and upload forms. Conversion happens on your device — nothing is uploaded.</p>
 <div class="tool">
 <label>Paste subtitles or choose a file <input type="file" id="file" accept=".srt,.vtt,text/plain"></label>
-<textarea id="inp" rows="10" placeholder="1
-00:00:01,000 --> 00:00:03,500
-Hello and welcome!"></textarea>
+<textarea id="inp" rows="10" aria-label="Subtitle input" placeholder="Paste SRT or VTT subtitles here">1
+00:00:01,000 --&gt; 00:00:03,500
+Hello and welcome!
+
+2
+00:00:04,000 --&gt; 00:00:06,000
+Let&#x27;s get started.
+</textarea>
 <div class="row2"><label>Convert to<select id="mode"><option value="vtt">WebVTT (.vtt)</option><option value="srt">SubRip (.srt)</option></select></label>
-<div class="btns"><button id="dl" class="primary">Download file</button><button id="cp">Copy</button></div></div>
+<div class="btns"><button id="dl" class="primary">Download file</button><button id="cp">Copy</button><button id="clear">Clear</button></div></div>
 <textarea id="outp" rows="10" readonly></textarea>
 <p class="muted" id="info"></p>
 </div>
@@ -74,6 +79,7 @@ outp.value=(m==='vtt'?'WEBVTT\n\n':'')+res.join('\n\n')+'\n';info.textContent=n+
 [inp,mode].forEach(e=>e.addEventListener('input',go));
 dl.onclick=()=>{const base=(window.fname||'subtitles').replace(/\.(srt|vtt|txt)$/i,'');download(outp.value,base+'.'+mode.value)};
 cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+document.getElementById('clear').onclick=()=>{inp.value='';file.value='';window.fname='';go();inp.focus()};
 go();
 </script>
 </body>
