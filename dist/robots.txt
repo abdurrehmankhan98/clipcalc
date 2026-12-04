@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://clipcalc.com/sitemap.xml
+Sitemap: https://www.clipcalc.com/sitemap.xml

@@ -19,7 +19,7 @@
 2. **Set up an inbox for the contact address** (Cloudflare Email Routing is free and forwards to your Gmail).
 3. **Edit the CONFIG block in `build.py`** (SITE_URL and CONTACT_EMAIL), then run `python3 build.py`.
 4. **Deploy for free on Cloudflare Pages:** dash.cloudflare.com → Workers & Pages → Create → Pages → *Upload assets* → drag in the `dist` folder → connect your custom domain. Netlify Drop works the same way.
-5. **Google Search Console:** add the domain property, verify it with the DNS record, and submit `https://YOURDOMAIN/sitemap.xml`. Use *URL Inspection → Request indexing* on the home page and all 7 tool pages.
+5. **Google Search Console:** add the domain property, verify it with the DNS record, and submit `https://www.clipcalc.com/sitemap.xml`. Use *URL Inspection → Request indexing* on the home page and all 7 tool pages.
 6. **Bing Webmaster Tools:** import the site from Search Console in one click. Bing also feeds DuckDuckGo and ChatGPT search.
 
 ## Weeks 1–8: build up content (this is what brings traffic)

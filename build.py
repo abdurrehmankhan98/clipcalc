@@ -8,7 +8,7 @@ import json, os, shutil, datetime, html
 
 # ------------------------------------------------------------------ CONFIG
 SITE_NAME = "ClipCalc"
-SITE_URL = "https://clipcalc.com"          # <- change to the domain you buy (no trailing slash)
+SITE_URL = "https://www.clipcalc.com"          # <- change to the domain you buy (no trailing slash)
 TAGLINE = "Free calculators and converters for video creators"
 CONTACT_EMAIL = "hello@clipcalc.com"       # <- change to a real inbox you check
 OWNER_NAME = "Abdur Rehman"
@@ -65,6 +65,7 @@ def layout(p):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8553d">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(p['desc'])}">
 <link rel="canonical" href="{canonical}">
@@ -537,7 +538,7 @@ t["time-lapse-calculator"] = (f"""
 <h1>Time-lapse Calculator</h1>
 <p class="lead">Find how long your time-lapse will play, or how long you need to shoot for a target video length.</p>
 <div class="tool" id="timelapse">
-<label>Calculate<select id="mode"><option value="shoot">Video length from shooting time</option><option value="target">Shooting time from video length</option></select></label>
+<label>Calculate<select id="mode"><option value="shoot">video length from shooting time</option><option value="target">Shooting time from video length</option></select></label>
 <div class="row2">
 <label>Capture interval (seconds)<input id="interval" type="number" min="0.001" step="any" value="5" aria-describedby="interval-error"><small id="interval-error"></small></label>
 <label>Playback frame rate (fps)<input id="fps" type="number" min="0.001" step="any" value="30" aria-describedby="fps-error"><small id="fps-error"></small></label>
