@@ -75,13 +75,24 @@ def layout(p):
 <meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:type" content="{'article' if p['kind']=='guide' else 'website'}">
 <link rel="icon" href="{r}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{r}favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{r}apple-touch-icon.png">
+<meta property="og:image" content="{SITE_URL}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{r}style.css">
 {schema}
 {ads}
 </head>
 <body>
 <header class="site-header"><div class="wrap">
-  <a class="logo" href="{r}">Clip<span>Calc</span></a>
+  <a class="logo" href="{r}"><svg class="logo-mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+  <rect width="64" height="64" rx="15" fill="#e8553d"/>
+  <path d="M15 18.5c0-2.3 2.5-3.7 4.5-2.6l18.2 10.9c1.9 1.2 1.9 4 0 5.1L19.5 42.8c-2 1.2-4.5-.3-4.5-2.6z" fill="#fff"/>
+  <rect x="40" y="25" width="11" height="4.6" rx="2.3" fill="#fff"/>
+  <rect x="40" y="35" width="11" height="4.6" rx="2.3" fill="#fff"/>
+</svg>Clip<span>Calc</span></a>
   <nav><a href="{r}tools/">Tools</a><a href="{r}guides/">Guides</a><a href="{r}about/">About</a></nav>
 </div></header>
 <main class="wrap">
@@ -109,7 +120,7 @@ def guide_schema(slug, title, desc):
     return {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc,
             "url": f"{SITE_URL}/guides/{slug}/", "datePublished": TODAY, "dateModified": TODAY,
             "author": {"@type": "Person", "name": OWNER_NAME, "url": f"{SITE_URL}/about/"},
-            "publisher": {"@type": "Organization", "name": SITE_NAME}}
+            "publisher": {"@type": "Organization", "name": SITE_NAME, "logo": {"@type": "ImageObject", "url": f"{SITE_URL}/logo-512.png"}}}
 
 
 def related(exclude, r="../../"):
@@ -809,8 +820,6 @@ for asset in ("style.css", "timelapse.js"):
 public_dir = os.path.join(os.path.dirname(OUT), "public")
 if os.path.isdir(public_dir):
     shutil.copytree(public_dir, OUT, dirs_exist_ok=True)
-with open(os.path.join(OUT, "favicon.svg"), "w") as f:
-    f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#e8553d"/><path d="M12 9l12 7-12 7z" fill="#fff"/></svg>')
 with open(os.path.join(OUT, "robots.txt"), "w") as f:
     f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
 urls = [p["path"].replace("index.html", "") for p in pages if p["path"] != "404.html"]

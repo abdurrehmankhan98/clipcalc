@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" role="img" aria-label="ClipCalc">
+  <g>
+    <rect width="64" height="64" rx="15" fill="#e8553d"/>
+    <path d="M15 18.5c0-2.3 2.5-3.7 4.5-2.6l18.2 10.9c1.9 1.2 1.9 4 0 5.1L19.5 42.8c-2 1.2-4.5-.3-4.5-2.6z" fill="#fff"/>
+    <rect x="40" y="25" width="11" height="4.6" rx="2.3" fill="#fff"/>
+    <rect x="40" y="35" width="11" height="4.6" rx="2.3" fill="#fff"/>
+  </g>
+  <text x="80" y="45" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="38" font-weight="800" letter-spacing="-1.2" fill="#1d1b22">Clip<tspan fill="#e8553d">Calc</tspan></text>
+</svg>
