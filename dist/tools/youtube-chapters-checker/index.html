@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#e8553d">
-<title>YouTube Chapters Formatter | ClipCalc</title>
+<title>YouTube Chapters Checker &amp; Formatter | ClipCalc</title>
 <meta name="description" content="Check and tidy video chapter timestamps before pasting them into your description. Free, no sign-up, runs in your browser.">
 <link rel="canonical" href="https://www.clipcalc.com/tools/youtube-chapters-checker/">
-<meta property="og:title" content="YouTube Chapters Formatter">
+<meta property="og:title" content="YouTube Chapters Checker &amp; Formatter">
 <meta property="og:description" content="Check and tidy video chapter timestamps before pasting them into your description. Free, no sign-up, runs in your browser.">
 <meta property="og:url" content="https://www.clipcalc.com/tools/youtube-chapters-checker/">
 <meta property="og:site_name" content="ClipCalc">
 <meta property="og:type" content="website">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "YouTube Chapters Formatter", "description": "Check and tidy video chapter timestamps before pasting them into your description.", "url": "https://www.clipcalc.com/tools/youtube-chapters-checker/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "YouTube Chapters Checker & Formatter", "description": "Check and tidy video chapter timestamps before pasting them into your description.", "url": "https://www.clipcalc.com/tools/youtube-chapters-checker/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 
 </head>
 <body>
@@ -24,7 +24,7 @@
 </div></header>
 <main class="wrap">
 
-<h1>YouTube Chapters Formatter</h1>
+<h1>YouTube Chapters Checker &amp; Formatter</h1>
 <p class="lead">Paste your chapter list and this tool checks it against YouTube's chapter rules, sorts it, fixes formatting and gives you a clean list to paste into your description.</p>
 <div class="tool">
 <textarea id="inp" rows="9" placeholder="0:00 Intro
@@ -54,6 +54,7 @@
 <footer class="site-footer"><div class="wrap">
   <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
   <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p>Made by <a href="https://vidzcutproductions.com" rel="noopener">VidzCut Productions</a></p>
   <p class="muted">© 2026 ClipCalc (www.clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
 </div></footer>
 <script>
@@ -62,7 +63,7 @@ function fm(s,long){const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=String(s
 function go(){const rows=[];for(const line of inp.value.split('\n')){const m=line.trim().match(/^\(?((?:\d{1,2}:)?\d{1,2}:\d{2})\)?\s*[-–—:|]?\s*(.*)$/);if(m){const s=ps(m[1]);if(s!==null)rows.push([s,m[2].trim()||'Untitled'])}}
 rows.sort((a,b)=>a[0]-b[0]);const len=vl.value.trim()?ps(vl.value.trim()):null;const long=rows.some(r=>r[0]>=3600)||(len&&len>=3600);
 const issues=[],ok=[];
-if(!rows.length){checks.textContent='Paste timestamps, one per line.';outp.value='';return}
+if(!rows.length){checks.textContent='Paste your timestamps above, one per line (e.g. 0:00 Intro).';outp.value='';return}
 rows[0][0]===0?ok.push('Starts at 0:00'):issues.push('First chapter must start at 0:00 (yours starts at '+fm(rows[0][0])+')');
 rows.length>=3?ok.push(rows.length+' chapters (minimum 3)'):issues.push('Only '+rows.length+' chapter(s) — YouTube needs at least 3');
 rows.forEach((r,i)=>{const end=i<rows.length-1?rows[i+1][0]:len;if(end!=null&&end-r[0]<10)issues.push(`"${r[1]}" is ${end-r[0]} s long — chapters must be at least 10 s`)});
@@ -70,6 +71,7 @@ if(len!=null&&rows[rows.length-1][0]>=len)issues.push('A chapter starts after th
 checks.innerHTML=(issues.length?'<strong>Fix these:</strong><br>'+issues.map(x=>'✗ '+x).join('<br>'):'<strong>Looks good — ready to paste.</strong>')+'<br>'+ok.map(x=>'✓ '+x).join('<br>');
 outp.value=rows.map(r=>fm(r[0],long)+' '+r[1]).join('\n')}
 [inp,vl].forEach(e=>e.addEventListener('input',go));cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+go();
 </script>
 </body>
 </html>

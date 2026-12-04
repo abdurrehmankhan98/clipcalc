@@ -44,12 +44,13 @@ Hello and welcome!"></textarea>
 </ol>
 <p>Any timestamp that would become negative is set to 00:00:00. The format (SRT or VTT) and the text are kept exactly as they were.</p>
 <p>If the drift <em>grows</em> over the video — fine at the start, seconds off by the end — the subtitles were timed for a different frame rate, and a single shift won't fix it.</p>
-<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Checker & Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
 
 </main>
 <footer class="site-footer"><div class="wrap">
   <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
   <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p>Made by <a href="https://vidzcutproductions.com" rel="noopener">VidzCut Productions</a></p>
   <p class="muted">© 2026 ClipCalc (www.clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
 </div></footer>
 <script>
@@ -65,10 +66,11 @@ function blocks(txt){return txt.replace(/\r/g,'').replace(/^\uFEFF/,'').replace(
 function go(){const off=(+sh.value||0)*1000;let n=0;
 outp.value=inp.value.replace(/\r/g,'').replace(new RegExp(TS.source+'(\\s*-->\\s*)'+TS.source,'g'),(all,h1,m1,s1,ms1,arrow,h2,m2,s2,ms2)=>{n++;
 const sep=all.includes(',')?',':'.';return fromMs(toMs(h1,m1,s1,ms1)+off,sep)+arrow+fromMs(toMs(h2,m2,s2,ms2)+off,sep)});
-info.textContent=inp.value.trim()?n+' cues shifted by '+(off/1000)+' s.':''}
+info.textContent=inp.value.trim()?n+' cues shifted by '+(off/1000)+' s.':'Paste subtitles above, or choose a file, then set the shift.'}
 [inp,sh].forEach(e=>e.addEventListener('input',go));
 dl.onclick=()=>{const nm=window.fname||(inp.value.trim().startsWith('WEBVTT')?'subtitles.vtt':'subtitles.srt');download(outp.value,nm.replace(/(\.\w+)$/,'-shifted$1'))};
 cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+go();
 </script>
 </body>
 </html>

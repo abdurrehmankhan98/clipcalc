@@ -35,7 +35,7 @@ TOOLS = [
     ("script-duration-calculator", "Script Duration Calculator", "Estimate how long a script or voiceover will run when read aloud."),
     ("video-storage-calculator", "Video Storage Calculator", "See how many hours of footage fit on a drive or SD card at your bitrate."),
     ("slow-motion-calculator", "Slow Motion & Frame Rate Calculator", "Work out slow-motion speed and final clip length from shooting and playback frame rates."),
-    ("youtube-chapters-checker", "YouTube Chapters Formatter", "Check and tidy video chapter timestamps before pasting them into your description."),
+    ("youtube-chapters-checker", "YouTube Chapters Checker & Formatter", "Check and tidy video chapter timestamps before pasting them into your description."),
     ("subtitle-reading-speed-checker", "Subtitle Reading Speed Checker", "Find subtitle cues that are too fast to read or have lines that are too long."),
     ("audio-file-size-calculator", "Audio File Size Calculator", "Estimate the size of MP3, AAC or uncompressed WAV audio files."),
 ]
@@ -90,6 +90,7 @@ def layout(p):
 <footer class="site-footer"><div class="wrap">
   <p><strong>{SITE_NAME}</strong> — {TAGLINE}. Everything runs in your browser; your files are never uploaded.</p>
   <p><a href="{r}about/">About</a> · <a href="{r}contact/">Contact</a> · <a href="{r}privacy-policy/">Privacy Policy</a> · <a href="{r}terms/">Terms</a></p>
+  <p>Made by <a href="https://vidzcutproductions.com" rel="noopener">VidzCut Productions</a></p>
   <p class="muted">© {year} {SITE_NAME} ({SITE_URL.replace('https://','')}). Not affiliated with the ClipCalc iOS app.</p>
 </div></footer>
 {p['script']}
@@ -260,7 +261,7 @@ t["srt-to-vtt-converter"] = (f"""
 <p>Not sure which format you need? See <a href="../../guides/srt-vs-vtt/">SRT vs VTT explained</a>. Captions out of sync? Fix them with the <a href="../subtitle-time-shifter/">subtitle time shifter</a>.</p>
 {related("srt-to-vtt-converter")}
 """, f"""<script>{SUB_JS}
-function go(){{const m=mode.value,src=inp.value;if(!src.trim()){{outp.value='';info.textContent='';return}}
+function go(){{const m=mode.value,src=inp.value;if(!src.trim()){{outp.value='';info.textContent='Paste SRT or VTT subtitles above, or choose a file, to convert them.';return}}
 let n=0,res=[];
 for(const b of blocks(src)){{const lines=b.split('\\n');if(/^(NOTE|STYLE|REGION)\\b/.test(lines[0]))continue;
 const i=lines.findIndex(l=>l.includes('-->'));if(i<0)continue;n++;
@@ -273,6 +274,7 @@ outp.value=(m==='vtt'?'WEBVTT\\n\\n':'')+res.join('\\n\\n')+'\\n';info.textConte
 [inp,mode].forEach(e=>e.addEventListener('input',go));
 dl.onclick=()=>{{const base=(window.fname||'subtitles').replace(/\\.(srt|vtt|txt)$/i,'');download(outp.value,base+'.'+mode.value)}};
 cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+go();
 </script>""")
 
 t["subtitle-time-shifter"] = (f"""
@@ -298,10 +300,11 @@ t["subtitle-time-shifter"] = (f"""
 function go(){{const off=(+sh.value||0)*1000;let n=0;
 outp.value=inp.value.replace(/\\r/g,'').replace(new RegExp(TS.source+'(\\\\s*-->\\\\s*)'+TS.source,'g'),(all,h1,m1,s1,ms1,arrow,h2,m2,s2,ms2)=>{{n++;
 const sep=all.includes(',')?',':'.';return fromMs(toMs(h1,m1,s1,ms1)+off,sep)+arrow+fromMs(toMs(h2,m2,s2,ms2)+off,sep)}});
-info.textContent=inp.value.trim()?n+' cues shifted by '+(off/1000)+' s.':''}}
+info.textContent=inp.value.trim()?n+' cues shifted by '+(off/1000)+' s.':'Paste subtitles above, or choose a file, then set the shift.'}}
 [inp,sh].forEach(e=>e.addEventListener('input',go));
 dl.onclick=()=>{{const nm=window.fname||(inp.value.trim().startsWith('WEBVTT')?'subtitles.vtt':'subtitles.srt');download(outp.value,nm.replace(/(\\.\\w+)$/,'-shifted$1'))}};
 cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+go();
 </script>""")
 
 t["timecode-frames-calculator"] = ("""
@@ -422,7 +425,7 @@ document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
 </script>""")
 
 t["youtube-chapters-checker"] = ("""
-<h1>YouTube Chapters Formatter</h1>
+<h1>YouTube Chapters Checker &amp; Formatter</h1>
 <p class="lead">Paste your chapter list and this tool checks it against YouTube's chapter rules, sorts it, fixes formatting and gives you a clean list to paste into your description.</p>
 <div class="tool">
 <textarea id="inp" rows="9" placeholder="0:00 Intro
@@ -453,7 +456,7 @@ function fm(s,long){const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=String(s
 function go(){const rows=[];for(const line of inp.value.split('\\n')){const m=line.trim().match(/^\\(?((?:\\d{1,2}:)?\\d{1,2}:\\d{2})\\)?\\s*[-–—:|]?\\s*(.*)$/);if(m){const s=ps(m[1]);if(s!==null)rows.push([s,m[2].trim()||'Untitled'])}}
 rows.sort((a,b)=>a[0]-b[0]);const len=vl.value.trim()?ps(vl.value.trim()):null;const long=rows.some(r=>r[0]>=3600)||(len&&len>=3600);
 const issues=[],ok=[];
-if(!rows.length){checks.textContent='Paste timestamps, one per line.';outp.value='';return}
+if(!rows.length){checks.textContent='Paste your timestamps above, one per line (e.g. 0:00 Intro).';outp.value='';return}
 rows[0][0]===0?ok.push('Starts at 0:00'):issues.push('First chapter must start at 0:00 (yours starts at '+fm(rows[0][0])+')');
 rows.length>=3?ok.push(rows.length+' chapters (minimum 3)'):issues.push('Only '+rows.length+' chapter(s) — YouTube needs at least 3');
 rows.forEach((r,i)=>{const end=i<rows.length-1?rows[i+1][0]:len;if(end!=null&&end-r[0]<10)issues.push(`"${r[1]}" is ${end-r[0]} s long — chapters must be at least 10 s`)});
@@ -461,6 +464,7 @@ if(len!=null&&rows[rows.length-1][0]>=len)issues.push('A chapter starts after th
 checks.innerHTML=(issues.length?'<strong>Fix these:</strong><br>'+issues.map(x=>'✗ '+x).join('<br>'):'<strong>Looks good — ready to paste.</strong>')+'<br>'+ok.map(x=>'✓ '+x).join('<br>');
 outp.value=rows.map(r=>fm(r[0],long)+' '+r[1]).join('\\n')}
 [inp,vl].forEach(e=>e.addEventListener('input',go));cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+go();
 </script>""")
 
 t["subtitle-reading-speed-checker"] = (f"""
@@ -496,9 +500,10 @@ const txt=lines.slice(i+1).map(l=>l.replace(/<[^>]+>/g,''));const chars=txt.join
 const c=dur>0?chars/dur:Infinity,long=Math.max(...txt.map(l=>l.length)),probs=[];
 if(c>maxc)probs.push(`${{c===Infinity?'∞':c.toFixed(1)}} CPS`);if(long>maxl)probs.push(`line of ${{long}} chars`);if(txt.length>2)probs.push(txt.length+' lines');
 if(probs.length)bad.push(`<li><strong>${{fromMs(ts[0],',')}}</strong> — ${{probs.join(', ')}}<br><small>${{esc(txt.join(' / '))}}</small></li>`)}}
-sum.innerHTML=n?`<span class="big">${{bad.length}} of ${{n}} cues flagged</span>`:'Paste subtitles to check them.';
+sum.innerHTML=n?`<span class="big">${{bad.length}} of ${{n}} cues flagged</span>`:'Paste SRT or VTT subtitles above to check reading speed.';
 list.innerHTML=bad.length?'<ul>'+bad.join('')+'</ul>':''}}
 [inp,cps,cpl].forEach(e=>e.addEventListener('input',go));
+go();
 </script>""")
 
 t["audio-file-size-calculator"] = (f"""

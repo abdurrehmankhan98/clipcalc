@@ -49,12 +49,13 @@ Hello and welcome!"></textarea>
 <li>Split one long cue into two shorter ones at a natural pause.</li>
 </ul>
 <p>Need to move all captions at once? Try the <a href="../subtitle-time-shifter/">subtitle time shifter</a>.</p>
-<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Checker & Formatter</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
 
 </main>
 <footer class="site-footer"><div class="wrap">
   <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
   <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p>Made by <a href="https://vidzcutproductions.com" rel="noopener">VidzCut Productions</a></p>
   <p class="muted">© 2026 ClipCalc (www.clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
 </div></footer>
 <script>
@@ -75,9 +76,10 @@ const txt=lines.slice(i+1).map(l=>l.replace(/<[^>]+>/g,''));const chars=txt.join
 const c=dur>0?chars/dur:Infinity,long=Math.max(...txt.map(l=>l.length)),probs=[];
 if(c>maxc)probs.push(`${c===Infinity?'∞':c.toFixed(1)} CPS`);if(long>maxl)probs.push(`line of ${long} chars`);if(txt.length>2)probs.push(txt.length+' lines');
 if(probs.length)bad.push(`<li><strong>${fromMs(ts[0],',')}</strong> — ${probs.join(', ')}<br><small>${esc(txt.join(' / '))}</small></li>`)}
-sum.innerHTML=n?`<span class="big">${bad.length} of ${n} cues flagged</span>`:'Paste subtitles to check them.';
+sum.innerHTML=n?`<span class="big">${bad.length} of ${n} cues flagged</span>`:'Paste SRT or VTT subtitles above to check reading speed.';
 list.innerHTML=bad.length?'<ul>'+bad.join('')+'</ul>':''}
 [inp,cps,cpl].forEach(e=>e.addEventListener('input',go));
+go();
 </script>
 </body>
 </html>

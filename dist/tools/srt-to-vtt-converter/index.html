@@ -42,12 +42,13 @@ Hello and welcome!"></textarea>
 <li><strong>VTT → SRT:</strong> removes the header and any <code>NOTE</code>/<code>STYLE</code> blocks, renumbers cues from 1, adds hours where VTT left them out, switches the period back to a comma and strips positioning settings like <code>align:start</code> that SRT doesn't support.</li>
 </ul>
 <p>Not sure which format you need? See <a href="../../guides/srt-vs-vtt/">SRT vs VTT explained</a>. Captions out of sync? Fix them with the <a href="../subtitle-time-shifter/">subtitle time shifter</a>.</p>
-<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Checker & Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
 
 </main>
 <footer class="site-footer"><div class="wrap">
   <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
   <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p>Made by <a href="https://vidzcutproductions.com" rel="noopener">VidzCut Productions</a></p>
   <p class="muted">© 2026 ClipCalc (www.clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
 </div></footer>
 <script>
@@ -60,7 +61,7 @@ function fromMs(t,sep){t=Math.max(0,Math.round(t));const p=(n,l=2)=>String(n).pa
 return p(Math.floor(t/3600000))+':'+p(Math.floor(t/60000)%60)+':'+p(Math.floor(t/1000)%60)+sep+p(t%1000,3)}
 function blocks(txt){return txt.replace(/\r/g,'').replace(/^\uFEFF/,'').replace(/^WEBVTT[^\n]*\n/,'').trim().split(/\n\s*\n/)}
 
-function go(){const m=mode.value,src=inp.value;if(!src.trim()){outp.value='';info.textContent='';return}
+function go(){const m=mode.value,src=inp.value;if(!src.trim()){outp.value='';info.textContent='Paste SRT or VTT subtitles above, or choose a file, to convert them.';return}
 let n=0,res=[];
 for(const b of blocks(src)){const lines=b.split('\n');if(/^(NOTE|STYLE|REGION)\b/.test(lines[0]))continue;
 const i=lines.findIndex(l=>l.includes('-->'));if(i<0)continue;n++;
@@ -73,6 +74,7 @@ outp.value=(m==='vtt'?'WEBVTT\n\n':'')+res.join('\n\n')+'\n';info.textContent=n+
 [inp,mode].forEach(e=>e.addEventListener('input',go));
 dl.onclick=()=>{const base=(window.fname||'subtitles').replace(/\.(srt|vtt|txt)$/i,'');download(outp.value,base+'.'+mode.value)};
 cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+go();
 </script>
 </body>
 </html>
