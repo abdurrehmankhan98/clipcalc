@@ -170,6 +170,8 @@ t["video-bitrate-calculator"] = (f"""
 <h2>How it works</h2>
 <p class="formula">Video kbps = (target MB × 8000 ÷ seconds) − audio kbps</p>
 <p>The calculator converts your target size into a total bit budget, spreads it across the duration, then subtracts the audio. The safety margin trims a few percent so container overhead and encoder variation don't push you over the limit.</p>
+<h2>What bitrate fits a 50 MB video?</h2>
+<p>For a three-minute video with 128 kbps audio, 50 MB allows about <strong>2,094 kbps of video</strong> before a safety margin: 50 × 8000 ÷ 180 − 128. With the calculator's 3% margin, use about <strong>2,028 kbps</strong>. Enter your own duration above; the same size limit gives a different bitrate for every length.</p>
 <h2>Tips for hitting a size limit</h2>
 <ul>
 <li>Use <strong>two-pass encoding</strong> (or a "target bitrate" mode) when you need to land precisely on a size. Single-pass VBR can overshoot.</li>
@@ -409,6 +411,7 @@ t["slow-motion-calculator"] = ("""
 <h2>How it works</h2>
 <p>When every recorded frame is played back at a lower frame rate, motion slows down by the ratio of the two:</p>
 <p class="formula">Playback speed = playback fps ÷ shooting fps &nbsp;·&nbsp; New length = real length × shooting fps ÷ playback fps</p>
+<h2>120 fps to 24 fps: how slow is it?</h2>
 <p>120 fps footage on a 24 fps timeline plays at 24 ÷ 120 = 20% speed, so 5 seconds of action lasts 25 seconds. Going the other way, 25% speed on a 30 fps timeline needs 30 ÷ 0.25 = 120 fps.</p>
 <h2>Tips</h2>
 <ul>
@@ -563,9 +566,25 @@ t["time-lapse-calculator"] = (f"""
 {related("time-lapse-calculator")}
 """, """<script src="../../timelapse.js" defer></script>""")
 
+# Contextual links complement the complete tool directory below each page.
+TOOL_GUIDE_CONTEXT = {
+    "video-bitrate-calculator": 'For the bit budget formula and common unit mistakes, read <a href="../../guides/how-to-calculate-video-file-size/">how to calculate video file size</a>.',
+    "video-storage-calculator": 'For the difference between decimal and binary storage units, read the <a href="../../guides/how-to-calculate-video-file-size/">video file size guide</a>.',
+    "audio-file-size-calculator": 'For bits, bytes and duration units, read the <a href="../../guides/how-to-calculate-video-file-size/">file size formula guide</a>.',
+    "subtitle-time-shifter": 'Before choosing your download format, compare <a href="../../guides/srt-vs-vtt/">SRT and VTT subtitle files</a>.',
+    "subtitle-reading-speed-checker": 'For caption timestamp syntax and format differences, read <a href="../../guides/srt-vs-vtt/">SRT vs VTT</a>.',
+    "slow-motion-calculator": 'Slower playback makes clips longer. Use the <a href="../../guides/how-to-calculate-video-file-size/">video file size formula</a> to budget the final export.',
+    "timecode-frames-calculator": 'Once you know your clip duration, the <a href="../../guides/how-to-calculate-video-file-size/">file size guide</a> explains how that duration affects export size.',
+    "aspect-ratio-calculator": 'Changing dimensions alone does not set export size. The <a href="../../guides/how-to-calculate-video-file-size/">video file size guide</a> explains the role of bitrate.',
+    "youtube-chapters-checker": 'Planning the sections before recording? The <a href="../../guides/voiceover-script-length-guide/">voiceover script length guide</a> helps estimate narration time; use actual playback timestamps for the final chapters.',
+}
+for slug, context in TOOL_GUIDE_CONTEXT.items():
+    body, script = t[slug]
+    t[slug] = (body.replace('<aside class="related">', '<p>' + context + '</p><aside class="related">', 1), script)
+
 for slug, name, desc in TOOLS:
     body, script = t[slug]
-    page(f"tools/{slug}/index.html", name, desc + " Free, no sign-up, runs in your browser.", body,
+    page(f"tools/{slug}/index.html", {"slow-motion-calculator": "Slow Motion Calculator: 120fps to 24fps"}.get(slug, name), desc + " Free, no sign-up, runs in your browser.", body,
          kind="tool", schema=tool_schema(slug, name, desc), script=script)
 
 # ======================================================== GUIDES
@@ -592,6 +611,7 @@ g["how-to-calculate-video-file-size"] = f"""
 <p>Flip the formula to find the bitrate you can afford:</p>
 <p class="formula">Video kbps = target MB × 8000 ÷ seconds − audio kbps</p>
 <p>A 3-minute (180 s) clip that must fit in 50 MB with 128 kbps audio: 50 × 8000 ÷ 180 = 2,222 kbps total, minus 128 = about <strong>2,094 kbps</strong> of video. Leave a few percent of headroom for container overhead — the <a href="../../tools/video-bitrate-calculator/">bitrate calculator</a> does this automatically.</p>
+<p>For recording capacity, use the <a href="../../tools/video-storage-calculator/">video storage calculator</a>. For an audio-only delivery, use the <a href="../../tools/audio-file-size-calculator/">audio file size calculator</a>.</p>
 <h2>Four reasons estimates come out wrong</h2>
 <ol>
 <li><strong>Mixing up Mb and MB.</strong> Bitrates use lowercase "b" (bits); file sizes use uppercase "B" (bytes). 8 Mbps is 1 MB per second, not 8.</li>
@@ -633,6 +653,7 @@ g["voiceover-script-length-guide"] = f"""
 <li>Numbers, symbols and abbreviations may be read out longer than you expect ("$1.5M" becomes several words).</li>
 <li>Leave room for visuals. Demos, B-roll and on-screen text often need a beat of silence.</li>
 </ul>
+<p>After recording, check caption pacing with the <a href="../../tools/subtitle-reading-speed-checker/">subtitle reading speed checker</a> and organise longer videos with the <a href="../../tools/youtube-chapters-checker/">YouTube chapters checker</a>.</p>
 <h2>Cutting a script that runs long</h2>
 <ul>
 <li>Delete the throat-clearing intro — start with the most interesting line.</li>
@@ -680,12 +701,18 @@ Let's get started.</pre></div>
 <li><strong>Need captions positioned or styled</strong> (for example, moved to the top so they don't cover on-screen text): VTT.</li>
 </ul>
 <p>If you only keep one master file, SRT is the safer choice — it converts to VTT cleanly, while VTT's extra styling is lost going the other way.</p>
+<p>Whichever format you choose, use the <a href="../../tools/subtitle-reading-speed-checker/">subtitle reading speed checker</a> to find captions that disappear too quickly.</p>
 <h2>Converting between them</h2>
 <p>Because the formats are so close, conversion is mostly mechanical: add or remove the header, swap commas and periods, and renumber cues. The free <a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT converter</a> does it in your browser. If the converted captions are out of sync, use the <a href="../../tools/subtitle-time-shifter/">subtitle time shifter</a>.</p>
 </article>
 """
+GUIDE_SEARCH_TITLES = {
+    "how-to-calculate-video-file-size": "How to Calculate Video File Size",
+    "voiceover-script-length-guide": "Voiceover Script Length: Words to Minutes",
+    "srt-vs-vtt": "SRT vs VTT: Subtitle Formats Compared",
+}
 for slug, title, desc in GUIDES:
-    page(f"guides/{slug}/index.html", title, desc, g[slug] + related("", "../../"), kind="guide", schema=guide_schema(slug, title, desc))
+    page(f"guides/{slug}/index.html", GUIDE_SEARCH_TITLES[slug], desc, g[slug] + related("", "../../"), kind="guide", schema=guide_schema(slug, title, desc))
 
 # ======================================================== INDEX PAGES
 def cards(items, base):
