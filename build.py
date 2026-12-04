@@ -769,7 +769,7 @@ page("about/index.html", "About", f"Who runs {SITE_NAME} and why.", f"""
 """)
 page("contact/index.html", "Contact", f"Contact {SITE_NAME}.", f"""
 <h1>Contact</h1>
-<p>Questions, bug reports, tool ideas or business enquiries: email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. I usually reply within a few days.</p>
+<p>Contact details are temporarily unavailable. Please check back later.</p>
 """)
 page("privacy-policy/index.html", "Privacy Policy", f"How {SITE_NAME} handles data, cookies and advertising.", f"""
 <h1>Privacy Policy</h1>
@@ -789,7 +789,7 @@ page("privacy-policy/index.html", "Privacy Policy", f"How {SITE_NAME} handles da
 <h2>Children</h2>
 <p>This site is not directed at children under 13, and we do not knowingly collect their personal information.</p>
 <h2>Contact</h2>
-<p>Questions about this policy: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
+<p>For contact availability, see the <a href="../contact/">Contact page</a>.</p>
 """)
 page("terms/index.html", "Terms of Use", f"Terms for using {SITE_NAME}.", f"""
 <h1>Terms of Use</h1>
@@ -801,7 +801,7 @@ page("terms/index.html", "Terms of Use", f"Terms for using {SITE_NAME}.", f"""
 <h2>Content</h2>
 <p>Text and code on this site belong to {SITE_NAME} unless stated otherwise. You may link to any page freely.</p>
 <h2>Changes</h2>
-<p>We may update these terms; the current version is always on this page. Contact: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
+<p>We may update these terms; the current version is always on this page. For contact availability, see the <a href="../contact/">Contact page</a>.</p>
 """)
 page("404.html", "Page not found", "Page not found.", '<h1>Page not found</h1><p>That page doesn\'t exist. Try the <a href="/tools/">tools</a> or <a href="/">home page</a>.</p>')
 
