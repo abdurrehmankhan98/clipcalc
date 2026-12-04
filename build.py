@@ -754,6 +754,10 @@ for p in pages:
 
 for asset in ("style.css", "timelapse.js"):
     shutil.copy(os.path.join(os.path.dirname(OUT), asset), os.path.join(OUT, asset))
+# Keep verification files and other public assets across clean builds.
+public_dir = os.path.join(os.path.dirname(OUT), "public")
+if os.path.isdir(public_dir):
+    shutil.copytree(public_dir, OUT, dirs_exist_ok=True)
 with open(os.path.join(OUT, "favicon.svg"), "w") as f:
     f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#e8553d"/><path d="M12 9l12 7-12 7z" fill="#fff"/></svg>')
 with open(os.path.join(OUT, "robots.txt"), "w") as f:
