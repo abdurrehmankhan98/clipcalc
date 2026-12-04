@@ -16,3 +16,7 @@ Open http://localhost:8000. Edit `build.py`, `style.css` and `timelapse.js`, the
 Set `SITE_URL` and `CONTACT_EMAIL` in the configuration block of `build.py`, rebuild, and deploy `dist/` to a static host such as Cloudflare Pages or Netlify.
 
 See `LAUNCH-PLAN.md` for the roadmap and `drafts/` for unpublished editorial outlines.
+
+## Vercel
+
+Import this repository with the repository root as the Root Directory. `vercel.json` serves the committed `dist/` directory with no remote build step. Run `python3 build.py` locally and commit the updated output whenever changing the generator or source assets. Pushing to the connected production branch triggers deployment.
