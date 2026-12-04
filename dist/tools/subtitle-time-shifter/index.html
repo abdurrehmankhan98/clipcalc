@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subtitle Time Shifter | ClipCalc</title>
+<meta name="description" content="Move every subtitle earlier or later to fix out-of-sync captions. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://clipcalc.com/tools/subtitle-time-shifter/">
+<meta property="og:title" content="Subtitle Time Shifter">
+<meta property="og:description" content="Move every subtitle earlier or later to fix out-of-sync captions. Free, no sign-up, runs in your browser.">
+<meta property="og:url" content="https://clipcalc.com/tools/subtitle-time-shifter/">
+<meta property="og:site_name" content="ClipCalc">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Subtitle Time Shifter", "description": "Move every subtitle earlier or later to fix out-of-sync captions.", "url": "https://clipcalc.com/tools/subtitle-time-shifter/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../../">Clip<span>Calc</span></a>
+  <nav><a href="../../tools/">Tools</a><a href="../../guides/">Guides</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+
+<h1>Subtitle Time Shifter</h1>
+<p class="lead">Captions appearing too early or too late? Shift every timestamp in an SRT or VTT file by the same amount and download the fixed file.</p>
+<div class="tool">
+<label>Paste subtitles or choose a file <input type="file" id="file" accept=".srt,.vtt,text/plain"></label>
+<textarea id="inp" rows="10" placeholder="1
+00:00:01,000 --> 00:00:03,500
+Hello and welcome!"></textarea>
+<div class="row2"><label>Shift by (seconds, use minus for earlier)<input type="number" id="sh" step="0.1" value="1.5"></label>
+<div class="btns"><button id="dl" class="primary">Download file</button><button id="cp">Copy</button></div></div>
+<textarea id="outp" rows="10" readonly></textarea>
+<p class="muted" id="info"></p>
+</div>
+<h2>How to find the right offset</h2>
+<ol>
+<li>Play the video and pause on the first spoken line.</li>
+<li>Note the time the speech actually starts and the time the first subtitle is set to appear.</li>
+<li>Enter the difference: positive if the subtitle should appear <em>later</em>, negative if it should appear <em>earlier</em>.</li>
+</ol>
+<p>Any timestamp that would become negative is set to 00:00:00. The format (SRT or VTT) and the text are kept exactly as they were.</p>
+<p>If the drift <em>grows</em> over the video — fine at the start, seconds off by the end — the subtitles were timed for a different frame rate, and a single shift won't fix it.</p>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+
+</main>
+<footer class="site-footer"><div class="wrap">
+  <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
+  <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p class="muted">© 2026 ClipCalc (clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
+</div></footer>
+<script>
+function readFile(){const f=file.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{inp.value=r.result;window.fname=f.name;go()};r.readAsText(f)}
+file.addEventListener('change',readFile);
+function download(text,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const TS=/(\d{1,2}:)?(\d{1,2}):(\d{2})[,.](\d{1,3})/g;
+function toMs(hh,mm,ss,ms){return ((+(hh||'0:').slice(0,-1))*3600+ +mm*60+ +ss)*1000+ +ms.padEnd(3,'0')}
+function fromMs(t,sep){t=Math.max(0,Math.round(t));const p=(n,l=2)=>String(n).padStart(l,'0');
+return p(Math.floor(t/3600000))+':'+p(Math.floor(t/60000)%60)+':'+p(Math.floor(t/1000)%60)+sep+p(t%1000,3)}
+function blocks(txt){return txt.replace(/\r/g,'').replace(/^\uFEFF/,'').replace(/^WEBVTT[^\n]*\n/,'').trim().split(/\n\s*\n/)}
+
+function go(){const off=(+sh.value||0)*1000;let n=0;
+outp.value=inp.value.replace(/\r/g,'').replace(new RegExp(TS.source+'(\\s*-->\\s*)'+TS.source,'g'),(all,h1,m1,s1,ms1,arrow,h2,m2,s2,ms2)=>{n++;
+const sep=all.includes(',')?',':'.';return fromMs(toMs(h1,m1,s1,ms1)+off,sep)+arrow+fromMs(toMs(h2,m2,s2,ms2)+off,sep)});
+info.textContent=inp.value.trim()?n+' cues shifted by '+(off/1000)+' s.':''}
+[inp,sh].forEach(e=>e.addEventListener('input',go));
+dl.onclick=()=>{const nm=window.fname||(inp.value.trim().startsWith('WEBVTT')?'subtitles.vtt':'subtitles.srt');download(outp.value,nm.replace(/(\.\w+)$/,'-shifted$1'))};
+cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+</script>
+</body>
+</html>

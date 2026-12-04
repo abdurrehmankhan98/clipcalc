@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Storage Calculator | ClipCalc</title>
+<meta name="description" content="See how many hours of footage fit on a drive or SD card at your bitrate. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://clipcalc.com/tools/video-storage-calculator/">
+<meta property="og:title" content="Video Storage Calculator">
+<meta property="og:description" content="See how many hours of footage fit on a drive or SD card at your bitrate. Free, no sign-up, runs in your browser.">
+<meta property="og:url" content="https://clipcalc.com/tools/video-storage-calculator/">
+<meta property="og:site_name" content="ClipCalc">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Video Storage Calculator", "description": "See how many hours of footage fit on a drive or SD card at your bitrate.", "url": "https://clipcalc.com/tools/video-storage-calculator/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../../">Clip<span>Calc</span></a>
+  <nav><a href="../../tools/">Tools</a><a href="../../guides/">Guides</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+
+<h1>Video Storage Calculator</h1>
+<p class="lead">How much footage fits on a 256 GB card or a 2 TB drive? Enter the capacity and your recording or export bitrate.</p>
+<div class="tool">
+<div class="row3">
+<label>Drive capacity<input type="number" id="cap" min="0" value="256"></label>
+<label>Unit<select id="cu"><option value="1">GB</option><option value="1000">TB</option></select></label>
+<label>Bitrate (Mbps)<input type="number" id="br" min="0" step="0.1" value="100"></label></div>
+<div class="presets" id="pre"></div>
+<label>Space to keep free (%)<input type="number" id="free" min="0" max="50" value="5"></label>
+<div class="result" id="out"></div>
+</div>
+<h2>How it works</h2>
+<p class="formula">Recording time (s) = usable capacity (GB) × 8000 ÷ bitrate (Mbps)</p>
+<p>Drive makers count 1 GB as 1,000,000,000 bytes, and so does this calculator. Formatting and the file system use a little space, and cameras and computers slow down when a drive is almost full, so the calculator keeps a few percent free by default.</p>
+<h2>Where to find your bitrate</h2>
+<ul>
+<li><strong>Camera recording:</strong> the bitrate is usually listed next to each recording mode in the camera menu or manual (for example "100 Mbps").</li>
+<li><strong>Existing files:</strong> divide the file size by its length. A 6 GB, 8-minute clip is 6 × 8000 ÷ 480 = 100 Mbps.</li>
+<li><strong>Exports:</strong> use the bitrate set in your export settings.</li>
+</ul>
+<p>Need the size of a single clip instead? Use the <a href="../video-file-size-calculator/">video file size calculator</a>.</p>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
+  <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p class="muted">© 2026 ClipCalc (clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
+</div></footer>
+<script>
+[25,50,100,150,200,400].forEach(b=>{const x=document.createElement('button');x.textContent=b+' Mbps';x.onclick=()=>{br.value=b;calc()};pre.appendChild(x)});
+function hm(s){const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+' h '+String(m).padStart(2,'0')+' min'}
+function calc(){const gb=(+cap.value||0)*(+cu.value)*(1-(+free.value||0)/100),b=+br.value||0;
+if(!(gb>0&&b>0)){out.textContent='Enter a capacity and bitrate.';return}
+const s=gb*8000/b;out.innerHTML=`<span class="big">${hm(s)}</span> of footage at ${b} Mbps · ${(b/8*60/1000).toFixed(2)} GB per minute<br><small>Usable space ${gb.toLocaleString(undefined,{maximumFractionDigits:1})} GB</small>`}
+document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',calc));calc();
+</script>
+</body>
+</html>

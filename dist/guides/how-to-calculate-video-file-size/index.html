@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Calculate Video File Size (Formula + Examples) | ClipCalc</title>
+<meta name="description" content="The one formula behind every video file size, with worked examples and the mistakes that throw estimates off.">
+<link rel="canonical" href="https://clipcalc.com/guides/how-to-calculate-video-file-size/">
+<meta property="og:title" content="How to Calculate Video File Size (Formula + Examples)">
+<meta property="og:description" content="The one formula behind every video file size, with worked examples and the mistakes that throw estimates off.">
+<meta property="og:url" content="https://clipcalc.com/guides/how-to-calculate-video-file-size/">
+<meta property="og:site_name" content="ClipCalc">
+<meta property="og:type" content="article">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Calculate Video File Size (Formula + Examples)", "description": "The one formula behind every video file size, with worked examples and the mistakes that throw estimates off.", "url": "https://clipcalc.com/guides/how-to-calculate-video-file-size/", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "author": {"@type": "Person", "name": "Abdur Rehman", "url": "https://clipcalc.com/about/"}, "publisher": {"@type": "Organization", "name": "ClipCalc"}}</script>
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../../">Clip<span>Calc</span></a>
+  <nav><a href="../../tools/">Tools</a><a href="../../guides/">Guides</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+
+<article class="guide">
+<h1>How to Calculate Video File Size (Formula + Examples)</h1>
+<p class="byline">By <a href="../../about/">Abdur Rehman</a> · Updated December 2026</p>
+<p class="lead">Every video file size comes from one simple relationship: <strong>bitrate × time</strong>. Once you understand it, you can predict exports, plan storage and hit upload limits without trial and error.</p>
+<h2>The formula</h2>
+<p class="formula">Size in megabytes = total bitrate (kbps) × duration (seconds) ÷ 8 ÷ 1000</p>
+<p>Total bitrate is the video bitrate plus the audio bitrate. You divide by 8 because bitrates are measured in <em>bits</em> but file sizes in <em>bytes</em>, and by 1000 to go from kilobytes to megabytes.</p>
+<h2>Worked examples</h2>
+<table><tr><th>Video</th><th>Bitrate (video + audio)</th><th>Length</th><th>Approx. size</th></tr>
+<tr><td>1080p tutorial</td><td>8 Mbps + 192 kbps</td><td>10 min</td><td>614 MB</td></tr>
+<tr><td>Vertical Short</td><td>10 Mbps + 192 kbps</td><td>45 s</td><td>57 MB</td></tr>
+<tr><td>720p screen recording</td><td>2.5 Mbps + 128 kbps</td><td>30 min</td><td>591 MB</td></tr>
+<tr><td>4K B-roll clip</td><td>45 Mbps + 0 (no audio)</td><td>20 s</td><td>113 MB</td></tr></table>
+<p>Take the first row: 8,000 + 192 = 8,192 kbps. Multiply by 600 seconds = 4,915,200 kilobits. Divide by 8 = 614,400 kilobytes, or about 614 MB. You can check any of these with the <a href="../../tools/video-file-size-calculator/">video file size calculator</a>.</p>
+<h2>Working backwards from a size limit</h2>
+<p>Flip the formula to find the bitrate you can afford:</p>
+<p class="formula">Video kbps = target MB × 8000 ÷ seconds − audio kbps</p>
+<p>A 3-minute (180 s) clip that must fit in 50 MB with 128 kbps audio: 50 × 8000 ÷ 180 = 2,222 kbps total, minus 128 = about <strong>2,094 kbps</strong> of video. Leave a few percent of headroom for container overhead — the <a href="../../tools/video-bitrate-calculator/">bitrate calculator</a> does this automatically.</p>
+<h2>Four reasons estimates come out wrong</h2>
+<ol>
+<li><strong>Mixing up Mb and MB.</strong> Bitrates use lowercase "b" (bits); file sizes use uppercase "B" (bytes). 8 Mbps is 1 MB per second, not 8.</li>
+<li><strong>Variable bitrate.</strong> With VBR, the number you set is a target average. Static shots use less, action uses more, so the final size can land either side of the estimate.</li>
+<li><strong>Binary vs decimal units.</strong> Windows reports sizes in binary units (1 MB shown = 1,048,576 bytes), so a 614 MB file appears as about 586 MB in File Explorer.</li>
+<li><strong>Forgetting audio.</strong> Audio is small next to video, but on long, low-bitrate exports 192 kbps can still make up a noticeable share of the file.</li>
+</ol>
+<h2>What resolution has to do with it</h2>
+<p>Resolution doesn't appear in the formula — only bitrate does. A 4K and a 720p export at the same bitrate produce the same file size; the 4K one just spreads those bits over more pixels and may look worse. That's why choosing the bitrate, not the resolution, is how you control size.</p>
+</article>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
+  <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p class="muted">© 2026 ClipCalc (clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
+</div></footer>
+
+</body>
+</html>

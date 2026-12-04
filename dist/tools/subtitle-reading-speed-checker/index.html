@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subtitle Reading Speed Checker | ClipCalc</title>
+<meta name="description" content="Find subtitle cues that are too fast to read or have lines that are too long. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://clipcalc.com/tools/subtitle-reading-speed-checker/">
+<meta property="og:title" content="Subtitle Reading Speed Checker">
+<meta property="og:description" content="Find subtitle cues that are too fast to read or have lines that are too long. Free, no sign-up, runs in your browser.">
+<meta property="og:url" content="https://clipcalc.com/tools/subtitle-reading-speed-checker/">
+<meta property="og:site_name" content="ClipCalc">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Subtitle Reading Speed Checker", "description": "Find subtitle cues that are too fast to read or have lines that are too long.", "url": "https://clipcalc.com/tools/subtitle-reading-speed-checker/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../../">Clip<span>Calc</span></a>
+  <nav><a href="../../tools/">Tools</a><a href="../../guides/">Guides</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+
+<h1>Subtitle Reading Speed Checker</h1>
+<p class="lead">Paste an SRT or VTT file to find cues that flash by too fast to read or have lines that are too long — common problems with auto-generated captions.</p>
+<div class="tool">
+<label>Paste subtitles or choose a file <input type="file" id="file" accept=".srt,.vtt,text/plain"></label>
+<textarea id="inp" rows="10" placeholder="1
+00:00:01,000 --> 00:00:03,500
+Hello and welcome!"></textarea>
+<div class="row2"><label>Max characters per second<input type="number" id="cps" min="5" value="17"></label>
+<label>Max characters per line<input type="number" id="cpl" min="10" value="42"></label></div>
+<div class="result" id="sum"></div>
+<div id="list"></div>
+</div>
+<h2>What the numbers mean</h2>
+<ul>
+<li><strong>Characters per second (CPS)</strong> is the text length divided by how long the cue stays on screen. Higher numbers are harder to read. Many professional subtitle style guides set limits somewhere around 15–20 CPS, lower for children's content.</li>
+<li><strong>Characters per line</strong> keeps text readable on phones. A limit of around 42 characters per line is a widely used guideline, with no more than two lines per cue.</li>
+</ul>
+<p>Set the limits to match the style guide you're working to. Everything is checked in your browser.</p>
+<h2>How to fix flagged cues</h2>
+<ul>
+<li>Extend the cue's end time into any gap before the next cue.</li>
+<li>Cut filler words — subtitles don't need every "um" and "you know".</li>
+<li>Split one long cue into two shorter ones at a natural pause.</li>
+</ul>
+<p>Need to move all captions at once? Try the <a href="../subtitle-time-shifter/">subtitle time shifter</a>.</p>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+
+</main>
+<footer class="site-footer"><div class="wrap">
+  <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
+  <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p class="muted">© 2026 ClipCalc (clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
+</div></footer>
+<script>
+function readFile(){const f=file.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{inp.value=r.result;window.fname=f.name;go()};r.readAsText(f)}
+file.addEventListener('change',readFile);
+function download(text,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const TS=/(\d{1,2}:)?(\d{1,2}):(\d{2})[,.](\d{1,3})/g;
+function toMs(hh,mm,ss,ms){return ((+(hh||'0:').slice(0,-1))*3600+ +mm*60+ +ss)*1000+ +ms.padEnd(3,'0')}
+function fromMs(t,sep){t=Math.max(0,Math.round(t));const p=(n,l=2)=>String(n).padStart(l,'0');
+return p(Math.floor(t/3600000))+':'+p(Math.floor(t/60000)%60)+':'+p(Math.floor(t/1000)%60)+sep+p(t%1000,3)}
+function blocks(txt){return txt.replace(/\r/g,'').replace(/^\uFEFF/,'').replace(/^WEBVTT[^\n]*\n/,'').trim().split(/\n\s*\n/)}
+
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function go(){const maxc=+cps.value||17,maxl=+cpl.value||42;let n=0,bad=[];
+for(const b of blocks(inp.value)){const lines=b.split('\n'),i=lines.findIndex(l=>l.includes('-->'));if(i<0)continue;n++;
+const ts=[];TS.lastIndex=0;let q;while((q=TS.exec(lines[i]))&&ts.length<2)ts.push(toMs(q[1],q[2],q[3],q[4]));if(ts.length<2)continue;
+const txt=lines.slice(i+1).map(l=>l.replace(/<[^>]+>/g,''));const chars=txt.join(' ').length,dur=(ts[1]-ts[0])/1000;
+const c=dur>0?chars/dur:Infinity,long=Math.max(...txt.map(l=>l.length)),probs=[];
+if(c>maxc)probs.push(`${c===Infinity?'∞':c.toFixed(1)} CPS`);if(long>maxl)probs.push(`line of ${long} chars`);if(txt.length>2)probs.push(txt.length+' lines');
+if(probs.length)bad.push(`<li><strong>${fromMs(ts[0],',')}</strong> — ${probs.join(', ')}<br><small>${esc(txt.join(' / '))}</small></li>`)}
+sum.innerHTML=n?`<span class="big">${bad.length} of ${n} cues flagged</span>`:'Paste subtitles to check them.';
+list.innerHTML=bad.length?'<ul>'+bad.join('')+'</ul>':''}
+[inp,cps,cpl].forEach(e=>e.addEventListener('input',go));
+</script>
+</body>
+</html>

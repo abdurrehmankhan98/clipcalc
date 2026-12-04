@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRT ⇄ VTT Subtitle Converter | ClipCalc</title>
+<meta name="description" content="Convert subtitle files between SRT and WebVTT in your browser. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://clipcalc.com/tools/srt-to-vtt-converter/">
+<meta property="og:title" content="SRT ⇄ VTT Subtitle Converter">
+<meta property="og:description" content="Convert subtitle files between SRT and WebVTT in your browser. Free, no sign-up, runs in your browser.">
+<meta property="og:url" content="https://clipcalc.com/tools/srt-to-vtt-converter/">
+<meta property="og:site_name" content="ClipCalc">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "SRT \u21c4 VTT Subtitle Converter", "description": "Convert subtitle files between SRT and WebVTT in your browser.", "url": "https://clipcalc.com/tools/srt-to-vtt-converter/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../../">Clip<span>Calc</span></a>
+  <nav><a href="../../tools/">Tools</a><a href="../../guides/">Guides</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+
+<h1>SRT ⇄ VTT Subtitle Converter</h1>
+<p class="lead">Convert SubRip (.srt) captions to WebVTT (.vtt) for web players, or VTT back to SRT for editors and upload forms. Conversion happens on your device — nothing is uploaded.</p>
+<div class="tool">
+<label>Paste subtitles or choose a file <input type="file" id="file" accept=".srt,.vtt,text/plain"></label>
+<textarea id="inp" rows="10" placeholder="1
+00:00:01,000 --> 00:00:03,500
+Hello and welcome!"></textarea>
+<div class="row2"><label>Convert to<select id="mode"><option value="vtt">WebVTT (.vtt)</option><option value="srt">SubRip (.srt)</option></select></label>
+<div class="btns"><button id="dl" class="primary">Download file</button><button id="cp">Copy</button></div></div>
+<textarea id="outp" rows="10" readonly></textarea>
+<p class="muted" id="info"></p>
+</div>
+<h2>What the converter changes</h2>
+<ul>
+<li><strong>SRT → VTT:</strong> adds the required <code>WEBVTT</code> header and swaps the comma before milliseconds for a period (<code>00:00:01,000</code> → <code>00:00:01.000</code>). Cue numbers are kept as cue identifiers, which VTT allows.</li>
+<li><strong>VTT → SRT:</strong> removes the header and any <code>NOTE</code>/<code>STYLE</code> blocks, renumbers cues from 1, adds hours where VTT left them out, switches the period back to a comma and strips positioning settings like <code>align:start</code> that SRT doesn't support.</li>
+</ul>
+<p>Not sure which format you need? See <a href="../../guides/srt-vs-vtt/">SRT vs VTT explained</a>. Captions out of sync? Fix them with the <a href="../subtitle-time-shifter/">subtitle time shifter</a>.</p>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+
+</main>
+<footer class="site-footer"><div class="wrap">
+  <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
+  <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p class="muted">© 2026 ClipCalc (clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
+</div></footer>
+<script>
+function readFile(){const f=file.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{inp.value=r.result;window.fname=f.name;go()};r.readAsText(f)}
+file.addEventListener('change',readFile);
+function download(text,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const TS=/(\d{1,2}:)?(\d{1,2}):(\d{2})[,.](\d{1,3})/g;
+function toMs(hh,mm,ss,ms){return ((+(hh||'0:').slice(0,-1))*3600+ +mm*60+ +ss)*1000+ +ms.padEnd(3,'0')}
+function fromMs(t,sep){t=Math.max(0,Math.round(t));const p=(n,l=2)=>String(n).padStart(l,'0');
+return p(Math.floor(t/3600000))+':'+p(Math.floor(t/60000)%60)+':'+p(Math.floor(t/1000)%60)+sep+p(t%1000,3)}
+function blocks(txt){return txt.replace(/\r/g,'').replace(/^\uFEFF/,'').replace(/^WEBVTT[^\n]*\n/,'').trim().split(/\n\s*\n/)}
+
+function go(){const m=mode.value,src=inp.value;if(!src.trim()){outp.value='';info.textContent='';return}
+let n=0,res=[];
+for(const b of blocks(src)){const lines=b.split('\n');if(/^(NOTE|STYLE|REGION)\b/.test(lines[0]))continue;
+const i=lines.findIndex(l=>l.includes('-->'));if(i<0)continue;n++;
+let [a,c]=lines[i].split('-->');const setting=c.trim().split(/\s+/).slice(1).join(' ');
+const conv=x=>{TS.lastIndex=0;const q=TS.exec(x);return q?fromMs(toMs(q[1],q[2],q[3],q[4]),m==='vtt'?'.':','):x.trim()};
+const time=conv(a)+' --> '+conv(c.trim().split(/\s+/)[0])+(m==='vtt'&&setting?' '+setting:'');
+const text=lines.slice(i+1).join('\n');
+if(m==='vtt')res.push((i>0?lines[0]+'\n':'')+time+'\n'+text);else res.push(n+'\n'+time+'\n'+text.replace(/<\/?(c|v|lang|ruby|rt)[^>]*>/g,''))}
+outp.value=(m==='vtt'?'WEBVTT\n\n':'')+res.join('\n\n')+'\n';info.textContent=n+' cues converted.'}
+[inp,mode].forEach(e=>e.addEventListener('input',go));
+dl.onclick=()=>{const base=(window.fname||'subtitles').replace(/\.(srt|vtt|txt)$/i,'');download(outp.value,base+'.'+mode.value)};
+cp.onclick=()=>navigator.clipboard.writeText(outp.value);
+</script>
+</body>
+</html>

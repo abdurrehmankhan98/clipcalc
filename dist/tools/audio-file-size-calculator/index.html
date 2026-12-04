@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio File Size Calculator | ClipCalc</title>
+<meta name="description" content="Estimate the size of MP3, AAC or uncompressed WAV audio files. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://clipcalc.com/tools/audio-file-size-calculator/">
+<meta property="og:title" content="Audio File Size Calculator">
+<meta property="og:description" content="Estimate the size of MP3, AAC or uncompressed WAV audio files. Free, no sign-up, runs in your browser.">
+<meta property="og:url" content="https://clipcalc.com/tools/audio-file-size-calculator/">
+<meta property="og:site_name" content="ClipCalc">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Audio File Size Calculator", "description": "Estimate the size of MP3, AAC or uncompressed WAV audio files.", "url": "https://clipcalc.com/tools/audio-file-size-calculator/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../../">Clip<span>Calc</span></a>
+  <nav><a href="../../tools/">Tools</a><a href="../../guides/">Guides</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+
+<h1>Audio File Size Calculator</h1>
+<p class="lead">Estimate the size of a podcast, voiceover or music file — compressed (MP3, AAC) or uncompressed (WAV).</p>
+<div class="tool">
+<label>Format<select id="fmt"><option value="c">Compressed (MP3 / AAC / Opus) — by bitrate</option><option value="u">Uncompressed (WAV / AIFF) — by sample rate</option></select></label>
+<div id="cbox"><label>Bitrate (kbps)<select id="kb"><option>64</option><option>96</option><option selected>128</option><option>192</option><option>256</option><option>320</option></select></label></div>
+<div id="ubox" hidden class="row3">
+<label>Sample rate (Hz)<select id="sr"><option>44100</option><option selected>48000</option><option>96000</option></select></label>
+<label>Bit depth<select id="bd"><option>16</option><option selected>24</option><option>32</option></select></label>
+<label>Channels<select id="ch"><option value="1">Mono</option><option value="2" selected>Stereo</option></select></label></div>
+<div class="row3">
+<label>Hours<input type="number" id="h" min="0" value="0"></label>
+<label>Minutes<input type="number" id="m" min="0" value="10"></label>
+<label>Seconds<input type="number" id="s" min="0" value="0"></label></div>
+<div class="result" id="out"></div>
+</div>
+<h2>Formulas</h2>
+<p class="formula">Compressed: size (MB) = kbps × seconds ÷ 8 ÷ 1000</p>
+<p class="formula">Uncompressed: size (bytes) = sample rate × (bit depth ÷ 8) × channels × seconds</p>
+<p>A 10-minute stereo WAV at 48 kHz / 24-bit is 48,000 × 3 × 2 × 600 ≈ 173 MB. The same 10 minutes as a 128 kbps MP3 is about 9.6 MB — roughly 18 times smaller.</p>
+<h2>Which settings to use</h2>
+<ul>
+<li><strong>Recording and editing:</strong> uncompressed WAV, usually 48 kHz for video work, so quality isn't lost with each edit.</li>
+<li><strong>Spoken-word delivery (podcasts, voiceovers):</strong> compressed files around 96–128 kbps are common for speech.</li>
+<li><strong>Music:</strong> higher bitrates such as 256–320 kbps.</li>
+</ul>
+<p>Combining with video? Add the audio bitrate in the <a href="../video-file-size-calculator/">video file size calculator</a>.</p>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li></ul></aside>
+
+</main>
+<footer class="site-footer"><div class="wrap">
+  <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
+  <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p class="muted">© 2026 ClipCalc (clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
+</div></footer>
+<script>
+function secs(){return (+h.value||0)*3600+(+m.value||0)*60+(+s.value||0)}
+function calc(){const u=fmt.value==='u';ubox.hidden=!u;cbox.hidden=u;const t=secs();
+const bytes=u?(+sr.value)*(+bd.value/8)*(+ch.value)*t:(+kb.value)*1000*t/8;
+out.innerHTML=t>0?`<span class="big">${(bytes/1e6).toLocaleString(undefined,{maximumFractionDigits:1})} MB</span> ${(bytes/1048576).toFixed(1)} MiB · ${(bytes*8/t/1000).toLocaleString(undefined,{maximumFractionDigits:0})} kbps`:'Enter a duration.'}
+document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',calc));calc();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Script Duration Calculator | ClipCalc</title>
+<meta name="description" content="Estimate how long a script or voiceover will run when read aloud. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://clipcalc.com/tools/script-duration-calculator/">
+<meta property="og:title" content="Script Duration Calculator">
+<meta property="og:description" content="Estimate how long a script or voiceover will run when read aloud. Free, no sign-up, runs in your browser.">
+<meta property="og:url" content="https://clipcalc.com/tools/script-duration-calculator/">
+<meta property="og:site_name" content="ClipCalc">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Script Duration Calculator", "description": "Estimate how long a script or voiceover will run when read aloud.", "url": "https://clipcalc.com/tools/script-duration-calculator/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../../">Clip<span>Calc</span></a>
+  <nav><a href="../../tools/">Tools</a><a href="../../guides/">Guides</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+
+<h1>Script Duration Calculator</h1>
+<p class="lead">Paste a script to see how long it will take to read aloud — or enter a target length to see how many words you can fit. Useful for YouTube scripts, Shorts, ads and AI voiceovers.</p>
+<div class="tool">
+<textarea id="txt" rows="8" placeholder="Paste your script here..."></textarea>
+<div class="row2"><label>Word count<input type="number" id="wc" min="0" value="150"></label>
+<label>Speaking pace<select id="wpm"><option value="130">Slow / explainer (130 wpm)</option><option value="150" selected>Average (150 wpm)</option><option value="170">Fast / energetic (170 wpm)</option><option value="custom">Custom…</option></select></label></div>
+<label id="cwrap" hidden>Custom words per minute<input type="number" id="cw" value="160"></label>
+<div class="result" id="out"></div>
+<h3>How many words for a target length?</h3>
+<div class="row2"><label>Target length (seconds)<input type="number" id="tl" value="60"></label><div class="result" id="out2"></div></div>
+</div>
+<h2>Typical speaking speeds</h2>
+<p>Most people speak somewhere around 130–170 words per minute when reading a script. Calm tutorials sit at the slower end; ads and short-form hooks usually run faster. The best number is <em>your own</em>: read one paragraph aloud, time it, and use the custom pace.</p>
+<table><tr><th>Video length</th><th>~Words at 130 wpm</th><th>~Words at 150 wpm</th><th>~Words at 170 wpm</th></tr>
+<tr><td>15 seconds</td><td>33</td><td>38</td><td>43</td></tr>
+<tr><td>30 seconds</td><td>65</td><td>75</td><td>85</td></tr>
+<tr><td>60 seconds</td><td>130</td><td>150</td><td>170</td></tr>
+<tr><td>5 minutes</td><td>650</td><td>750</td><td>850</td></tr>
+<tr><td>10 minutes</td><td>1,300</td><td>1,500</td><td>1,700</td></tr></table>
+<p>Pauses, on-screen demos and B-roll add time that isn't in the word count, so leave headroom. More tips in the <a href="../../guides/voiceover-script-length-guide/">voiceover script length guide</a>.</p>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
+  <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p class="muted">© 2026 ClipCalc (clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
+</div></footer>
+<script>
+const rate=()=>wpm.value==='custom'?(+cw.value||150):+wpm.value;
+function mmss(s){s=Math.round(s);return Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'}
+function calc(){cwrap.hidden=wpm.value!=='custom';const w=+wc.value||0,s=w/rate()*60;
+out.innerHTML=`<span class="big">${mmss(s)}</span> ${w.toLocaleString()} words at ${rate()} wpm`;
+out2.innerHTML=`<strong>≈ ${Math.round((+tl.value||0)/60*rate()).toLocaleString()} words</strong>`}
+txt.addEventListener('input',()=>{wc.value=(txt.value.match(/\S+/g)||[]).length;calc()});
+[wc,wpm,cw,tl].forEach(e=>e.addEventListener('input',calc));calc();
+</script>
+</body>
+</html>

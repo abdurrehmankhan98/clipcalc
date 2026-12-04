@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timecode ⇄ Frames Calculator | ClipCalc</title>
+<meta name="description" content="Convert timecode to frame counts and back at any frame rate. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://clipcalc.com/tools/timecode-frames-calculator/">
+<meta property="og:title" content="Timecode ⇄ Frames Calculator">
+<meta property="og:description" content="Convert timecode to frame counts and back at any frame rate. Free, no sign-up, runs in your browser.">
+<meta property="og:url" content="https://clipcalc.com/tools/timecode-frames-calculator/">
+<meta property="og:site_name" content="ClipCalc">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Timecode \u21c4 Frames Calculator", "description": "Convert timecode to frame counts and back at any frame rate.", "url": "https://clipcalc.com/tools/timecode-frames-calculator/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../../">Clip<span>Calc</span></a>
+  <nav><a href="../../tools/">Tools</a><a href="../../guides/">Guides</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+
+<h1>Timecode ⇄ Frames Calculator</h1>
+<p class="lead">Convert an HH:MM:SS:FF timecode into a total frame count, or a frame count back into timecode, at any common frame rate.</p>
+<div class="tool">
+<label>Frame rate<select id="fps">
+<option>23.976</option><option selected>24</option><option>25</option><option>29.97</option><option>30</option><option>50</option><option>59.94</option><option>60</option></select></label>
+<div class="row2"><label>Timecode (HH:MM:SS:FF)<input id="tc" value="00:01:30:12"></label><label>Total frames<input type="number" id="fr" min="0"></label></div>
+<div class="result" id="out"></div>
+</div>
+<h2>How it works</h2>
+<p>Timecode counts whole frames per second using the <em>nominal</em> rate — 24 for 23.976, 30 for 29.97, 60 for 59.94. Total frames = ((hours × 3600 + minutes × 60 + seconds) × nominal fps) + frames.</p>
+<p>The calculator also shows the real elapsed (clock) time. At 23.976, 29.97 and 59.94 fps, video runs 0.1% slower than its timecode, so an hour of non-drop timecode lasts about 3.6 seconds longer on the clock.</p>
+<p class="note"><strong>Note:</strong> this tool uses <strong>non-drop-frame</strong> timecode (written with colons). Drop-frame timecode (written with a semicolon, e.g. 00:01:00;02) skips frame numbers to stay in step with the clock and isn't handled here.</p>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
+  <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p class="muted">© 2026 ClipCalc (clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
+</div></footer>
+<script>
+const nom=()=>Math.round(+fps.value);
+function clock(f){const s=f/ +fps.value;const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=(s%60).toFixed(3);return `${h}h ${m}m ${ss}s`}
+function fromTC(){const p=tc.value.trim().split(/[:;.]/).map(Number);if(p.length!==4||p.some(isNaN)){out.textContent='Use the format HH:MM:SS:FF';return}
+const [h,m,s,f]=p,n=nom();if(f>=n){out.textContent='Frames must be below '+n+' at this frame rate.';return}
+const tot=((h*3600+m*60+s)*n)+f;fr.value=tot;show(tot)}
+function fromFR(){const tot=Math.max(0,Math.floor(+fr.value||0)),n=nom(),p=x=>String(x).padStart(2,'0');
+tc.value=`${p(Math.floor(tot/(n*3600)))}:${p(Math.floor(tot/(n*60))%60)}:${p(Math.floor(tot/n)%60)}:${p(tot%n)}`;show(tot)}
+function show(t){out.innerHTML=`<span class="big">${t.toLocaleString()} frames</span> real time ${clock(t)} at ${fps.value} fps`}
+tc.addEventListener('input',fromTC);fr.addEventListener('input',fromFR);fps.addEventListener('input',fromTC);fromTC();
+</script>
+</body>
+</html>

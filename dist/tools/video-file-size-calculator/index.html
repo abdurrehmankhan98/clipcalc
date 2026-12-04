@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video File Size Calculator | ClipCalc</title>
+<meta name="description" content="Work out how big a video file will be from its bitrate and length. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://clipcalc.com/tools/video-file-size-calculator/">
+<meta property="og:title" content="Video File Size Calculator">
+<meta property="og:description" content="Work out how big a video file will be from its bitrate and length. Free, no sign-up, runs in your browser.">
+<meta property="og:url" content="https://clipcalc.com/tools/video-file-size-calculator/">
+<meta property="og:site_name" content="ClipCalc">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Video File Size Calculator", "description": "Work out how big a video file will be from its bitrate and length.", "url": "https://clipcalc.com/tools/video-file-size-calculator/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../../">Clip<span>Calc</span></a>
+  <nav><a href="../../tools/">Tools</a><a href="../../guides/">Guides</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+
+<h1>Video File Size Calculator</h1>
+<p class="lead">Enter your export bitrate and the video's length to see how big the file will be — before you spend ten minutes rendering it.</p>
+<div class="tool">
+<div class="row2">
+<label>Video bitrate (Mbps)<input type="number" id="vb" min="0" step="0.1" value="8"></label>
+<label>Audio bitrate (kbps)<input type="number" id="ab" min="0" step="1" value="192"></label></div>
+<div class="row3">
+<label>Hours<input type="number" id="h" min="0" value="0"></label>
+<label>Minutes<input type="number" id="m" min="0" value="10"></label>
+<label>Seconds<input type="number" id="s" min="0" value="0"></label></div>
+<div class="result" id="out"></div>
+</div>
+<h2>How the calculation works</h2>
+<p>A bitrate is simply how many bits the file uses for each second of video. Multiply it by the duration and you have the total number of bits; divide by 8 to get bytes.</p>
+<p class="formula">File size (MB) = (video kbps + audio kbps) × seconds ÷ 8 ÷ 1000</p>
+<p>Example: a 10-minute video at 8 Mbps (8,000 kbps) with 192 kbps audio is (8,000 + 192) × 600 ÷ 8 ÷ 1000 ≈ <strong>614 MB</strong>.</p>
+<h2>Why your real file may differ</h2>
+<ul>
+<li><strong>Variable bitrate (VBR):</strong> most exports use VBR, so simple scenes come in smaller and busy scenes larger. Treat the result as the size at your <em>average</em> bitrate.</li>
+<li><strong>Container overhead:</strong> MP4 and MOV add a little extra data, usually around 1–2%.</li>
+<li><strong>MB vs MiB:</strong> Windows shows sizes in binary units (1 MiB = 1,048,576 bytes), so the same file looks about 5% smaller there. Both figures are shown above.</li>
+</ul>
+<p>Need to hit an upload limit instead? Use the <a href="../video-bitrate-calculator/">video bitrate calculator</a> to work backwards from a target size. For the full explanation, read <a href="../../guides/how-to-calculate-video-file-size/">how to calculate video file size</a>.</p>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/aspect-ratio-calculator/">Aspect Ratio Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+
+</main>
+<footer class="site-footer"><div class="wrap">
+  <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
+  <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p class="muted">© 2026 ClipCalc (clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
+</div></footer>
+<script>
+function secs(){return (+h.value||0)*3600+(+m.value||0)*60+(+s.value||0)}
+function fmt(n,d=1){return n.toLocaleString(undefined,{maximumFractionDigits:d})}
+function calc(){const k=(+vb.value||0)*1000+(+ab.value||0),t=secs(),bytes=k*1000*t/8;
+out.innerHTML=t<=0?'Enter a duration.':`<span class="big">${fmt(bytes/1e6)} MB</span> ${fmt(bytes/1e9,2)} GB · ${fmt(bytes/1048576)} MiB (as shown in Windows)<br><small>Total bitrate ${fmt(k,0)} kbps over ${fmt(t,0)} seconds</small>`}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
+</script>
+</body>
+</html>

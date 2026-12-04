@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aspect Ratio Calculator | ClipCalc</title>
+<meta name="description" content="Simplify a resolution to its ratio and resize without stretching. Free, no sign-up, runs in your browser.">
+<link rel="canonical" href="https://clipcalc.com/tools/aspect-ratio-calculator/">
+<meta property="og:title" content="Aspect Ratio Calculator">
+<meta property="og:description" content="Simplify a resolution to its ratio and resize without stretching. Free, no sign-up, runs in your browser.">
+<meta property="og:url" content="https://clipcalc.com/tools/aspect-ratio-calculator/">
+<meta property="og:site_name" content="ClipCalc">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Aspect Ratio Calculator", "description": "Simplify a resolution to its ratio and resize without stretching.", "url": "https://clipcalc.com/tools/aspect-ratio-calculator/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="logo" href="../../">Clip<span>Calc</span></a>
+  <nav><a href="../../tools/">Tools</a><a href="../../guides/">Guides</a><a href="../../about/">About</a></nav>
+</div></header>
+<main class="wrap">
+
+<h1>Aspect Ratio Calculator</h1>
+<p class="lead">Find the ratio of any resolution, or resize to a new width or height without stretching your video or image.</p>
+<div class="tool">
+<h3>1. What ratio is this?</h3>
+<div class="row2"><label>Width (px)<input type="number" id="w1" value="1920"></label><label>Height (px)<input type="number" id="h1" value="1080"></label></div>
+<div class="result" id="r1"></div>
+<h3>2. Resize keeping the ratio</h3>
+<div class="presets" id="pre"></div>
+<div class="row2"><label>Ratio width<input type="number" id="rw" value="16"></label><label>Ratio height<input type="number" id="rh" value="9"></label></div>
+<div class="row2"><label>New width (px)<input type="number" id="nw" value="1280"></label><label>New height (px)<input type="number" id="nh"></label></div>
+<div class="result" id="r2"></div>
+</div>
+<h2>Common aspect ratios for video</h2>
+<table><tr><th>Ratio</th><th>Typical use</th><th>Example resolutions</th></tr>
+<tr><td>16:9</td><td>YouTube, TV, most landscape video</td><td>1280×720, 1920×1080, 3840×2160</td></tr>
+<tr><td>9:16</td><td>Vertical short-form video (Shorts, Reels, TikTok)</td><td>1080×1920</td></tr>
+<tr><td>1:1</td><td>Square feed posts</td><td>1080×1080</td></tr>
+<tr><td>4:5</td><td>Portrait feed posts</td><td>1080×1350</td></tr>
+<tr><td>4:3</td><td>Older TV and some cameras</td><td>1440×1080</td></tr>
+<tr><td>21:9</td><td>Ultrawide / cinematic look</td><td>2560×1080</td></tr></table>
+<h2>How it works</h2>
+<p>To simplify a resolution, the calculator divides width and height by their greatest common divisor — 1920×1080 shares a divisor of 120, giving 16:9. To resize, it keeps width ÷ height constant: new height = new width × ratio height ÷ ratio width. Results are rounded to the nearest <strong>even</strong> number as well, because most video encoders (H.264 with 4:2:0 colour) require even dimensions.</p>
+<p>Some resolutions don't reduce to a neat ratio (1366×768 simplifies to 683:384). The calculator also shows the decimal ratio, which is easier to compare.</p>
+<aside class="related"><h2>More free tools</h2><ul><li><a href="../../tools/time-lapse-calculator/">Time-lapse Calculator</a></li><li><a href="../../tools/video-file-size-calculator/">Video File Size Calculator</a></li><li><a href="../../tools/video-bitrate-calculator/">Video Bitrate Calculator</a></li><li><a href="../../tools/srt-to-vtt-converter/">SRT ⇄ VTT Subtitle Converter</a></li><li><a href="../../tools/subtitle-time-shifter/">Subtitle Time Shifter</a></li><li><a href="../../tools/timecode-frames-calculator/">Timecode ⇄ Frames Calculator</a></li><li><a href="../../tools/script-duration-calculator/">Script Duration Calculator</a></li><li><a href="../../tools/video-storage-calculator/">Video Storage Calculator</a></li><li><a href="../../tools/slow-motion-calculator/">Slow Motion & Frame Rate Calculator</a></li><li><a href="../../tools/youtube-chapters-checker/">YouTube Chapters Formatter</a></li><li><a href="../../tools/subtitle-reading-speed-checker/">Subtitle Reading Speed Checker</a></li><li><a href="../../tools/audio-file-size-calculator/">Audio File Size Calculator</a></li></ul></aside>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <p><strong>ClipCalc</strong> — Free calculators and converters for video creators. Everything runs in your browser; your files are never uploaded.</p>
+  <p><a href="../../about/">About</a> · <a href="../../contact/">Contact</a> · <a href="../../privacy-policy/">Privacy Policy</a> · <a href="../../terms/">Terms</a></p>
+  <p class="muted">© 2026 ClipCalc (clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
+</div></footer>
+<script>
+const P=[[16,9],[9,16],[1,1],[4,5],[4,3],[21,9]];
+P.forEach(([a,b])=>{const x=document.createElement('button');x.textContent=a+':'+b;x.onclick=()=>{rw.value=a;rh.value=b;r2c('w')};pre.appendChild(x)});
+const g=(a,b)=>b?g(b,a%b):a, ev=n=>Math.round(n/2)*2;
+function r1c(){const w=Math.round(+w1.value),h=Math.round(+h1.value);if(!(w>0&&h>0)){r1.textContent='Enter width and height.';return}
+const d=g(w,h);r1.innerHTML=`<span class="big">${w/d}:${h/d}</span> decimal ${(w/h).toFixed(4)} : 1`}
+let last='w';
+function r2c(src){last=src||last;const a=+rw.value,b=+rh.value;if(!(a>0&&b>0)){r2.textContent='Enter a ratio.';return}
+if(last==='w'&&+nw.value>0){const v=nw.value*b/a;nh.value=Math.round(v);r2.innerHTML=`Height: <strong>${v.toFixed(2)} px</strong> · nearest even: <strong>${ev(v)}</strong>`}
+else if(+nh.value>0){const v=nh.value*a/b;nw.value=Math.round(v);r2.innerHTML=`Width: <strong>${v.toFixed(2)} px</strong> · nearest even: <strong>${ev(v)}</strong>`}}
+[w1,h1].forEach(i=>i.addEventListener('input',r1c));[rw,rh].forEach(i=>i.addEventListener('input',()=>r2c()));
+nw.addEventListener('input',()=>r2c('w'));nh.addEventListener('input',()=>r2c('h'));r1c();r2c('w');
+</script>
+</body>
+</html>
