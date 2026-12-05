@@ -58,8 +58,8 @@
 <script>
 const nom=()=>Math.round(+fps.value);
 function clock(f){const s=f/ +fps.value;const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=(s%60).toFixed(3);return `${h}h ${m}m ${ss}s`}
-function fromTC(){const p=tc.value.trim().split(/[:;.]/).map(Number);if(p.length!==4||p.some(isNaN)){out.textContent='Use the format HH:MM:SS:FF';return}
-const [h,m,s,f]=p,n=nom();if(f>=n){out.textContent='Frames must be below '+n+' at this frame rate.';return}
+function fromTC(){const p=tc.value.trim().split(/[:;.]/).map(Number);if(!/^\d{2,}:\d{2}:\d{2}:\d{2}$/.test(tc.value.trim())||p.length!==4||p.some(isNaN)){out.textContent='Use the format HH:MM:SS:FF';return}
+const [h,m,s,f]=p,n=nom();if(p.some(x=>!Number.isInteger(x)||x<0)||m>59||s>59){out.textContent='Minutes and seconds must be 00–59; use non-negative whole components.';return}if(f>=n){out.textContent='Frames must be below '+n+' at this frame rate.';return}
 const tot=((h*3600+m*60+s)*n)+f;fr.value=tot;show(tot)}
 function fromFR(){const tot=Math.max(0,Math.floor(+fr.value||0)),n=nom(),p=x=>String(x).padStart(2,'0');
 tc.value=`${p(Math.floor(tot/(n*3600)))}:${p(Math.floor(tot/(n*60))%60)}:${p(Math.floor(tot/n)%60)}:${p(tot%n)}`;show(tot)}

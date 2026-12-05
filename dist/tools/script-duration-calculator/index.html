@@ -44,7 +44,7 @@
 <label id="cwrap" hidden>Custom words per minute<input type="number" id="cw" value="160"></label>
 <div class="result" id="out"></div>
 <h3>How many words for a target length?</h3>
-<div class="row2"><label>Target length (seconds)<input type="number" id="tl" value="60"></label><div class="result" id="out2"></div></div>
+<div class="row2"><label>Target length (seconds)<input type="number" id="tl" min="0" value="60"></label><div class="result" id="out2"></div></div>
 </div>
 <h2>Typical speaking speeds</h2>
 <p>Most people speak somewhere around 130–170 words per minute when reading a script. Calm tutorials sit at the slower end; ads and short-form hooks usually run faster. The best number is <em>your own</em>: read one paragraph aloud, time it, and use the custom pace.</p>
@@ -66,7 +66,7 @@
 <script>
 const rate=()=>wpm.value==='custom'?(+cw.value||150):+wpm.value;
 function mmss(s){s=Math.round(s);return Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'}
-function calc(){cwrap.hidden=wpm.value!=='custom';const w=+wc.value||0,s=w/rate()*60;
+function calc(){cwrap.hidden=wpm.value!=='custom';const w=+wc.value||0,s=w/rate()*60;if(w<0||+tl.value<0||rate()<=0){out.textContent='Word count and target duration must be non-negative; pace must be positive.';out2.textContent='';return}
 out.innerHTML=`<span class="big">${mmss(s)}</span> ${w.toLocaleString()} words at ${rate()} wpm`;
 out2.innerHTML=`<strong>≈ ${Math.round((+tl.value||0)/60*rate()).toLocaleString()} words</strong>`}
 txt.addEventListener('input',()=>{wc.value=(txt.value.match(/\S+/g)||[]).length;calc()});

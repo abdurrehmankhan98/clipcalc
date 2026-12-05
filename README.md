@@ -20,3 +20,7 @@ See `LAUNCH-PLAN.md` for the roadmap and `drafts/` for unpublished editorial out
 ## Vercel
 
 Import this repository with the repository root as the Root Directory. `vercel.json` serves the committed `dist/` directory with no remote build step. Run `python3 build.py` locally and commit the updated output whenever changing the generator or source assets. Pushing to the connected production branch triggers deployment.
+
+## Regression checks
+
+After rebuilding, run `node tests/regressions.cjs` (Node.js built-ins only). This executes the generated tool scripts with a minimal DOM harness and checks the QA input cases, subtitle output, and export button states. It does not replace browser layout or download testing.

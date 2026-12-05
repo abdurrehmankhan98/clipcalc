@@ -87,6 +87,7 @@ const TS=/(\d{1,2}:)?(\d{1,2}):(\d{2})[,.](\d{1,3})/g;
 function toMs(hh,mm,ss,ms){return ((+(hh||'0:').slice(0,-1))*3600+ +mm*60+ +ss)*1000+ +ms.padEnd(3,'0')}
 function fromMs(t,sep){t=Math.max(0,Math.round(t));const p=(n,l=2)=>String(n).padStart(l,'0');
 return p(Math.floor(t/3600000))+':'+p(Math.floor(t/60000)%60)+':'+p(Math.floor(t/1000)%60)+sep+p(t%1000,3)}
+function cueTimes(line){const parts=line.split('-->');if(parts.length!==2)return null;const values=parts.map(part=>{const token=part.trim().split(/\s+/)[0];TS.lastIndex=0;const q=TS.exec(token);if(!q||q[0]!==token||+q[2]>59||+q[3]>59)return null;return toMs(q[1],q[2],q[3],q[4])});return values.includes(null)?null:values}
 function blocks(txt){return txt.replace(/\r/g,'').replace(/^\uFEFF/,'').replace(/^WEBVTT[^\n]*\n/,'').trim().split(/\n\s*\n/)}
 
 function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
@@ -95,7 +96,7 @@ for(const b of blocks(inp.value)){const lines=b.split('\n'),i=lines.findIndex(l=
 const ts=[];TS.lastIndex=0;let q;while((q=TS.exec(lines[i]))&&ts.length<2)ts.push(toMs(q[1],q[2],q[3],q[4]));if(ts.length<2)continue;
 const txt=lines.slice(i+1).map(l=>l.replace(/<[^>]+>/g,''));const chars=txt.join(' ').length,dur=(ts[1]-ts[0])/1000;
 const c=dur>0?chars/dur:Infinity,long=Math.max(...txt.map(l=>l.length)),probs=[];
-if(c>maxc)probs.push(`${c===Infinity?'∞':c.toFixed(1)} CPS`);if(long>maxl)probs.push(`line of ${long} chars`);if(txt.length>2)probs.push(txt.length+' lines');
+if(dur<=0)probs.push('Invalid timing: end must be after start');else if(c>maxc)probs.push(`${c===Infinity?'∞':c.toFixed(1)} CPS`);if(long>maxl)probs.push(`line of ${long} chars`);if(txt.length>2)probs.push(txt.length+' lines');
 if(probs.length)bad.push(`<li><strong>${fromMs(ts[0],',')}</strong> — ${probs.join(', ')}<br><small>${esc(txt.join(' / '))}</small></li>`)}
 sum.innerHTML=n?`<span class="big">${bad.length} of ${n} cues flagged</span>`:'Paste SRT or VTT subtitles above to check reading speed.';
 list.innerHTML=bad.length?'<ul>'+bad.join('')+'</ul>':''}

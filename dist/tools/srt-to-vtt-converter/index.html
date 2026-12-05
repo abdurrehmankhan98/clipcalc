@@ -75,18 +75,19 @@ const TS=/(\d{1,2}:)?(\d{1,2}):(\d{2})[,.](\d{1,3})/g;
 function toMs(hh,mm,ss,ms){return ((+(hh||'0:').slice(0,-1))*3600+ +mm*60+ +ss)*1000+ +ms.padEnd(3,'0')}
 function fromMs(t,sep){t=Math.max(0,Math.round(t));const p=(n,l=2)=>String(n).padStart(l,'0');
 return p(Math.floor(t/3600000))+':'+p(Math.floor(t/60000)%60)+':'+p(Math.floor(t/1000)%60)+sep+p(t%1000,3)}
+function cueTimes(line){const parts=line.split('-->');if(parts.length!==2)return null;const values=parts.map(part=>{const token=part.trim().split(/\s+/)[0];TS.lastIndex=0;const q=TS.exec(token);if(!q||q[0]!==token||+q[2]>59||+q[3]>59)return null;return toMs(q[1],q[2],q[3],q[4])});return values.includes(null)?null:values}
 function blocks(txt){return txt.replace(/\r/g,'').replace(/^\uFEFF/,'').replace(/^WEBVTT[^\n]*\n/,'').trim().split(/\n\s*\n/)}
 
-function go(){const m=mode.value,src=inp.value;if(!src.trim()){outp.value='';info.textContent='Paste SRT or VTT subtitles above, or choose a file, to convert them.';return}
-let n=0,res=[];
+function go(){dl.disabled=cp.disabled=true;const m=mode.value,src=inp.value;if(!src.trim()){outp.value='';info.textContent='Paste SRT or VTT subtitles above, or choose a file, to convert them.';return}
+let n=0,invalid=0,res=[];
 for(const b of blocks(src)){const lines=b.split('\n');if(/^(NOTE|STYLE|REGION)\b/.test(lines[0]))continue;
-const i=lines.findIndex(l=>l.includes('-->'));if(i<0)continue;n++;
+const i=lines.findIndex(l=>l.includes('-->'));if(i<0)continue;const times=cueTimes(lines[i]);if(!times||times[1]<=times[0]){invalid++;continue}n++;
 let [a,c]=lines[i].split('-->');const setting=c.trim().split(/\s+/).slice(1).join(' ');
 const conv=x=>{TS.lastIndex=0;const q=TS.exec(x);return q?fromMs(toMs(q[1],q[2],q[3],q[4]),m==='vtt'?'.':','):x.trim()};
 const time=conv(a)+' --> '+conv(c.trim().split(/\s+/)[0])+(m==='vtt'&&setting?' '+setting:'');
 const text=lines.slice(i+1).join('\n');
 if(m==='vtt')res.push((i>0?lines[0]+'\n':'')+time+'\n'+text);else res.push(n+'\n'+time+'\n'+text.replace(/<\/?(c|v|lang|ruby|rt)[^>]*>/g,''))}
-outp.value=(m==='vtt'?'WEBVTT\n\n':'')+res.join('\n\n')+'\n';info.textContent=n+' cues converted.'}
+outp.value=(m==='vtt'?'WEBVTT\n\n':'')+res.join('\n\n')+'\n';if(!n)outp.value='';dl.disabled=cp.disabled=!n;info.textContent=n?n+' cues converted.'+(invalid?' Warning: '+invalid+' invalid timing cue(s) omitted.':''):'No valid subtitle cues found. End time must be after start time.'}
 [inp,mode].forEach(e=>e.addEventListener('input',go));
 dl.onclick=()=>{const base=(window.fname||'subtitles').replace(/\.(srt|vtt|txt)$/i,'');download(outp.value,base+'.'+mode.value)};
 cp.onclick=()=>navigator.clipboard.writeText(outp.value);

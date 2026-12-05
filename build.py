@@ -161,7 +161,7 @@ t["video-file-size-calculator"] = (f"""
 """, f"""<script>
 {DUR_JS}
 function fmt(n,d=1){{return n.toLocaleString(undefined,{{maximumFractionDigits:d}})}}
-function calc(){{const k=(+vb.value||0)*1000+(+ab.value||0),t=secs(),bytes=k*1000*t/8;
+function calc(){{if([vb,ab,h,m,s].some(e=>!Number.isFinite(+e.value)||+e.value<0)){{out.textContent='Bitrates and duration must be non-negative.';return}}const k=(+vb.value||0)*1000+(+ab.value||0),t=secs(),bytes=k*1000*t/8;
 out.innerHTML=t<=0?'Enter a duration.':`<span class="big">${{fmt(bytes/1e6)}} MB</span> ${{fmt(bytes/1e9,2)}} GB · ${{fmt(bytes/1048576)}} MiB (as shown in Windows)<br><small>Total bitrate ${{fmt(k,0)}} kbps over ${{fmt(t,0)}} seconds</small>`}}
 document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
 </script>""")
@@ -175,8 +175,8 @@ t["video-bitrate-calculator"] = (f"""
 <label>Unit<select id="tu"><option value="1">MB</option><option value="1000">GB</option></select></label>
 <label>Audio bitrate (kbps)<input type="number" id="ab" min="0" value="128"></label></div>
 {DUR}
-<label>Safety margin for container overhead (%)<input type="number" id="ov" min="0" max="20" value="3"></label>
-<div class="result" id="out"></div>
+<label>Safety margin for container overhead (%)<input type="number" id="ov" min="0" max="99.99" step="any" aria-describedby="ov-error" value="3"></label>
+<p id="ov-error" role="alert"></p><div class="result" id="out"></div>
 </div>
 <h2>How it works</h2>
 <p class="formula">Video kbps = (target MB × 8000 ÷ seconds) − audio kbps</p>
@@ -195,7 +195,7 @@ t["video-bitrate-calculator"] = (f"""
 """, f"""<script>
 {DUR_JS}
 function fmt(n,d=0){{return n.toLocaleString(undefined,{{maximumFractionDigits:d}})}}
-function calc(){{const mb=(+ts.value||0)*(+tu.value)*(1-(+ov.value||0)/100),t=secs();
+function calc(){{const error=document.getElementById('ov-error');const invalid=!Number.isFinite(+ov.value)||+ov.value<0||+ov.value>=100;error.textContent=invalid?'Safety margin must be at least 0% and below 100%.':'';ov.setAttribute('aria-invalid',String(invalid));if(invalid){{out.textContent='';return}}const mb=(+ts.value||0)*(+tu.value)*(1-(+ov.value||0)/100),t=secs();
 if(t<=0){{out.textContent='Enter a duration.';return}}
 const total=mb*8000/t,v=total-(+ab.value||0);
 out.innerHTML=v<=0?'Target is too small for that length even before video — lower the audio bitrate or raise the size.':
@@ -266,6 +266,7 @@ const TS=/(\\d{1,2}:)?(\\d{1,2}):(\\d{2})[,.](\\d{1,3})/g;
 function toMs(hh,mm,ss,ms){return ((+(hh||'0:').slice(0,-1))*3600+ +mm*60+ +ss)*1000+ +ms.padEnd(3,'0')}
 function fromMs(t,sep){t=Math.max(0,Math.round(t));const p=(n,l=2)=>String(n).padStart(l,'0');
 return p(Math.floor(t/3600000))+':'+p(Math.floor(t/60000)%60)+':'+p(Math.floor(t/1000)%60)+sep+p(t%1000,3)}
+function cueTimes(line){const parts=line.split('-->');if(parts.length!==2)return null;const values=parts.map(part=>{const token=part.trim().split(/\\s+/)[0];TS.lastIndex=0;const q=TS.exec(token);if(!q||q[0]!==token||+q[2]>59||+q[3]>59)return null;return toMs(q[1],q[2],q[3],q[4])});return values.includes(null)?null:values}
 function blocks(txt){return txt.replace(/\\r/g,'').replace(/^\\uFEFF/,'').replace(/^WEBVTT[^\\n]*\\n/,'').trim().split(/\\n\\s*\\n/)}
 """
 
@@ -287,16 +288,16 @@ t["srt-to-vtt-converter"] = (f"""
 <p>Not sure which format you need? See <a href="../../guides/srt-vs-vtt/">SRT vs VTT explained</a>. Captions out of sync? Fix them with the <a href="../subtitle-time-shifter/">subtitle time shifter</a>.</p>
 {related("srt-to-vtt-converter")}
 """, f"""<script>{SUB_JS}
-function go(){{const m=mode.value,src=inp.value;if(!src.trim()){{outp.value='';info.textContent='Paste SRT or VTT subtitles above, or choose a file, to convert them.';return}}
-let n=0,res=[];
+function go(){{dl.disabled=cp.disabled=true;const m=mode.value,src=inp.value;if(!src.trim()){{outp.value='';info.textContent='Paste SRT or VTT subtitles above, or choose a file, to convert them.';return}}
+let n=0,invalid=0,res=[];
 for(const b of blocks(src)){{const lines=b.split('\\n');if(/^(NOTE|STYLE|REGION)\\b/.test(lines[0]))continue;
-const i=lines.findIndex(l=>l.includes('-->'));if(i<0)continue;n++;
+const i=lines.findIndex(l=>l.includes('-->'));if(i<0)continue;const times=cueTimes(lines[i]);if(!times||times[1]<=times[0]){{invalid++;continue}}n++;
 let [a,c]=lines[i].split('-->');const setting=c.trim().split(/\\s+/).slice(1).join(' ');
 const conv=x=>{{TS.lastIndex=0;const q=TS.exec(x);return q?fromMs(toMs(q[1],q[2],q[3],q[4]),m==='vtt'?'.':','):x.trim()}};
 const time=conv(a)+' --> '+conv(c.trim().split(/\\s+/)[0])+(m==='vtt'&&setting?' '+setting:'');
 const text=lines.slice(i+1).join('\\n');
 if(m==='vtt')res.push((i>0?lines[0]+'\\n':'')+time+'\\n'+text);else res.push(n+'\\n'+time+'\\n'+text.replace(/<\\/?(c|v|lang|ruby|rt)[^>]*>/g,''))}}
-outp.value=(m==='vtt'?'WEBVTT\\n\\n':'')+res.join('\\n\\n')+'\\n';info.textContent=n+' cues converted.'}}
+outp.value=(m==='vtt'?'WEBVTT\\n\\n':'')+res.join('\\n\\n')+'\\n';if(!n)outp.value='';dl.disabled=cp.disabled=!n;info.textContent=n?n+' cues converted.'+(invalid?' Warning: '+invalid+' invalid timing cue(s) omitted.':''):'No valid subtitle cues found. End time must be after start time.'}}
 [inp,mode].forEach(e=>e.addEventListener('input',go));
 dl.onclick=()=>{{const base=(window.fname||'subtitles').replace(/\\.(srt|vtt|txt)$/i,'');download(outp.value,base+'.'+mode.value)}};
 cp.onclick=()=>navigator.clipboard.writeText(outp.value);
@@ -320,14 +321,15 @@ t["subtitle-time-shifter"] = (f"""
 <li>Note the time the speech actually starts and the time the first subtitle is set to appear.</li>
 <li>Enter the difference: positive if the subtitle should appear <em>later</em>, negative if it should appear <em>earlier</em>.</li>
 </ol>
-<p>Any timestamp that would become negative is set to 00:00:00. The format (SRT or VTT) and the text are kept exactly as they were.</p>
+<p>Cues ending at or before zero are removed. A negative start is clamped to 00:00:00 when the cue still ends after zero. Invalid timing cues are omitted; the format (SRT or VTT) and caption text are preserved.</p>
 <p>If the drift <em>grows</em> over the video — fine at the start, seconds off by the end — the subtitles were timed for a different frame rate, and a single shift won't fix it.</p>
 {related("subtitle-time-shifter")}
 """, f"""<script>{SUB_JS}
-function go(){{const off=(+sh.value||0)*1000;let n=0;
-outp.value=inp.value.replace(/\\r/g,'').replace(new RegExp(TS.source+'(\\\\s*-->\\\\s*)'+TS.source,'g'),(all,h1,m1,s1,ms1,arrow,h2,m2,s2,ms2)=>{{n++;
-const sep=all.includes(',')?',':'.';return fromMs(toMs(h1,m1,s1,ms1)+off,sep)+arrow+fromMs(toMs(h2,m2,s2,ms2)+off,sep)}});
-info.textContent=inp.value.trim()?n+' cues shifted by '+(off/1000)+' s.':'Paste subtitles above, or choose a file, then set the shift.'}}
+function go(){{const off=(+sh.value||0)*1000;let n=0,dropped=0;const res=[];
+for(const b of blocks(inp.value)){{const lines=b.split('\\n'),i=lines.findIndex(l=>l.includes('-->'));if(i<0){{if(b.trim())res.push(b);continue}}const times=cueTimes(lines[i]);if(!times||times[1]<=times[0]||times[1]+off<=0){{dropped++;continue}}
+const sep=lines[i].includes(',')?',':'.';lines[i]=lines[i].replace(new RegExp(TS.source,'g'),(all,hh,mm,ss,ms)=>fromMs(toMs(hh,mm,ss,ms)+off,sep));n++;if(sep===','&&i>0&&/^\\d+$/.test(lines[0]))lines[0]=String(n);res.push(lines.join('\\n'))}}
+const vtt=inp.value.trim().startsWith('WEBVTT');outp.value=n?(vtt?'WEBVTT\\n\\n':'')+res.join('\\n\\n')+'\\n':'';dl.disabled=cp.disabled=!n;
+info.textContent=inp.value.trim()?n+' cues shifted by '+(off/1000)+' s. '+dropped+' cues dropped (invalid timing or ending at/before zero).':'Paste subtitles above, or choose a file, then set the shift.'}}
 [inp,sh].forEach(e=>e.addEventListener('input',go));
 dl.onclick=()=>{{const nm=window.fname||(inp.value.trim().startsWith('WEBVTT')?'subtitles.vtt':'subtitles.srt');download(outp.value,nm.replace(/(\\.\\w+)$/,'-shifted$1'))}};
 cp.onclick=()=>navigator.clipboard.writeText(outp.value);
@@ -351,8 +353,8 @@ t["timecode-frames-calculator"] = ("""
 """ + related("timecode-frames-calculator"), """<script>
 const nom=()=>Math.round(+fps.value);
 function clock(f){const s=f/ +fps.value;const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=(s%60).toFixed(3);return `${h}h ${m}m ${ss}s`}
-function fromTC(){const p=tc.value.trim().split(/[:;.]/).map(Number);if(p.length!==4||p.some(isNaN)){out.textContent='Use the format HH:MM:SS:FF';return}
-const [h,m,s,f]=p,n=nom();if(f>=n){out.textContent='Frames must be below '+n+' at this frame rate.';return}
+function fromTC(){const p=tc.value.trim().split(/[:;.]/).map(Number);if(!/^\\d{2,}:\\d{2}:\\d{2}:\\d{2}$/.test(tc.value.trim())||p.length!==4||p.some(isNaN)){out.textContent='Use the format HH:MM:SS:FF';return}
+const [h,m,s,f]=p,n=nom();if(p.some(x=>!Number.isInteger(x)||x<0)||m>59||s>59){out.textContent='Minutes and seconds must be 00–59; use non-negative whole components.';return}if(f>=n){out.textContent='Frames must be below '+n+' at this frame rate.';return}
 const tot=((h*3600+m*60+s)*n)+f;fr.value=tot;show(tot)}
 function fromFR(){const tot=Math.max(0,Math.floor(+fr.value||0)),n=nom(),p=x=>String(x).padStart(2,'0');
 tc.value=`${p(Math.floor(tot/(n*3600)))}:${p(Math.floor(tot/(n*60))%60)}:${p(Math.floor(tot/n)%60)}:${p(tot%n)}`;show(tot)}
@@ -370,7 +372,7 @@ t["script-duration-calculator"] = ("""
 <label id="cwrap" hidden>Custom words per minute<input type="number" id="cw" value="160"></label>
 <div class="result" id="out"></div>
 <h3>How many words for a target length?</h3>
-<div class="row2"><label>Target length (seconds)<input type="number" id="tl" value="60"></label><div class="result" id="out2"></div></div>
+<div class="row2"><label>Target length (seconds)<input type="number" id="tl" min="0" value="60"></label><div class="result" id="out2"></div></div>
 </div>
 <h2>Typical speaking speeds</h2>
 <p>Most people speak somewhere around 130–170 words per minute when reading a script. Calm tutorials sit at the slower end; ads and short-form hooks usually run faster. The best number is <em>your own</em>: read one paragraph aloud, time it, and use the custom pace.</p>
@@ -384,7 +386,7 @@ t["script-duration-calculator"] = ("""
 """ + related("script-duration-calculator"), """<script>
 const rate=()=>wpm.value==='custom'?(+cw.value||150):+wpm.value;
 function mmss(s){s=Math.round(s);return Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'}
-function calc(){cwrap.hidden=wpm.value!=='custom';const w=+wc.value||0,s=w/rate()*60;
+function calc(){cwrap.hidden=wpm.value!=='custom';const w=+wc.value||0,s=w/rate()*60;if(w<0||+tl.value<0||rate()<=0){out.textContent='Word count and target duration must be non-negative; pace must be positive.';out2.textContent='';return}
 out.innerHTML=`<span class="big">${mmss(s)}</span> ${w.toLocaleString()} words at ${rate()} wpm`;
 out2.innerHTML=`<strong>≈ ${Math.round((+tl.value||0)/60*rate()).toLocaleString()} words</strong>`}
 txt.addEventListener('input',()=>{wc.value=(txt.value.match(/\\S+/g)||[]).length;calc()});
@@ -400,7 +402,7 @@ t["video-storage-calculator"] = ("""
 <label>Unit<select id="cu"><option value="1">GB</option><option value="1000">TB</option></select></label>
 <label>Bitrate (Mbps)<input type="number" id="br" min="0" step="0.1" value="100"></label></div>
 <div class="presets" id="pre"></div>
-<label>Space to keep free (%)<input type="number" id="free" min="0" max="50" value="5"></label>
+<label>Space to keep free (%)<input type="number" id="free" min="0" max="100" value="5"></label>
 <div class="result" id="out"></div>
 </div>
 <h2>How it works</h2>
@@ -416,8 +418,8 @@ t["video-storage-calculator"] = ("""
 """ + related("video-storage-calculator"), """<script>
 [25,50,100,150,200,400].forEach(b=>{const x=document.createElement('button');x.textContent=b+' Mbps';x.onclick=()=>{br.value=b;calc()};pre.appendChild(x)});
 function hm(s){const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+' h '+String(m).padStart(2,'0')+' min'}
-function calc(){const gb=(+cap.value||0)*(+cu.value)*(1-(+free.value||0)/100),b=+br.value||0;
-if(!(gb>0&&b>0)){out.textContent='Enter a capacity and bitrate.';return}
+function calc(){if(!Number.isFinite(+free.value)||+free.value<0||+free.value>100){out.textContent='Space to keep free must be between 0% and 100%.';return}const gb=(+cap.value||0)*(+cu.value)*(1-(+free.value||0)/100),b=+br.value||0;
+if(!(gb>=0&&b>0)){out.textContent='Enter a capacity and bitrate.';return}
 const s=gb*8000/b;out.innerHTML=`<span class="big">${hm(s)}</span> of footage at ${b} Mbps · ${(b/8*60/1000).toFixed(2)} GB per minute<br><small>Usable space ${gb.toLocaleString(undefined,{maximumFractionDigits:1})} GB</small>`}
 document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',calc));calc();
 </script>""")
@@ -465,7 +467,7 @@ t["youtube-chapters-checker"] = ("""
 <label>Video length (optional, mm:ss or h:mm:ss)<input id="vl" placeholder="12:30" value="12:30"></label>
 <div class="result" id="checks"></div>
 <textarea id="outp" rows="9" readonly></textarea>
-<button id="cp" class="primary">Copy chapters</button><button id="clear">Clear</button>
+<button id="cp" class="primary">Copy chapters</button><button id="clear">Clear chapters</button>
 </div>
 <h2>YouTube's chapter requirements</h2>
 <ul>
@@ -481,17 +483,17 @@ t["youtube-chapters-checker"] = ("""
 <li>Use the words people search for — chapters can appear in Google search results as "key moments".</li>
 </ul>
 """ + related("youtube-chapters-checker"), """<script>
-function ps(t){const p=t.split(':').map(Number);if(p.some(isNaN)||p.length<2||p.length>3)return null;return p.reduce((a,b)=>a*60+b,0)}
+function ps(t){if(!/^\\d+(?::\\d{2}){1,2}$/.test(t))return null;const p=t.split(':').map(Number);if(p.slice(1).some(x=>x>59))return null;if(p.some(isNaN)||p.length<2||p.length>3)return null;return p.reduce((a,b)=>a*60+b,0)}
 function fm(s,long){const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=String(s%60).padStart(2,'0');return long?h+':'+String(m).padStart(2,'0')+':'+ss:m+':'+ss}
-function go(){const rows=[];for(const line of inp.value.split('\\n')){const m=line.trim().match(/^\\(?((?:\\d{1,2}:)?\\d{1,2}:\\d{2})\\)?\\s*[-–—:|]?\\s*(.*)$/);if(m){const s=ps(m[1]);if(s!==null)rows.push([s,m[2].trim()||'Untitled'])}}
+function go(){const warnings=[],rows=[];for(const line of inp.value.split('\\n')){const m=line.trim().match(/^\\(?((?:\\d{1,2}:)?\\d{1,2}:\\d{2})\\)?\\s*[-–—:|]?\\s*(.*)$/);if(m){const s=ps(m[1]);if(s!==null){rows.push([s,m[2].trim()||'Untitled']);if(!m[2].trim())warnings.push('Missing chapter title at '+m[1]+' (shown as Untitled).')}else warnings.push('Invalid timestamp '+m[1]+': minutes and seconds must be 00–59.')}}
 rows.sort((a,b)=>a[0]-b[0]);const len=vl.value.trim()?ps(vl.value.trim()):null;const long=rows.some(r=>r[0]>=3600)||(len&&len>=3600);
-const issues=[],ok=[];
+const issues=[...warnings],ok=[];if(vl.value.trim()&&len===null)issues.push('Invalid video length. Use mm:ss or h:mm:ss with minutes and seconds 00–59.');
 if(!rows.length){checks.textContent='Paste your timestamps above, one per line (e.g. 0:00 Intro).';outp.value='';return}
 rows[0][0]===0?ok.push('Starts at 0:00'):issues.push('First chapter must start at 0:00 (yours starts at '+fm(rows[0][0])+')');
 rows.length>=3?ok.push(rows.length+' chapters (minimum 3)'):issues.push('Only '+rows.length+' chapter(s) — YouTube needs at least 3');
 rows.forEach((r,i)=>{const end=i<rows.length-1?rows[i+1][0]:len;if(end!=null&&end-r[0]<10)issues.push(`"${r[1]}" is ${end-r[0]} s long — chapters must be at least 10 s`)});
 if(len!=null&&rows[rows.length-1][0]>=len)issues.push('A chapter starts after the end of the video');
-checks.innerHTML=(issues.length?'<strong>Fix these:</strong><br>'+issues.map(x=>'✗ '+x).join('<br>'):'<strong>Looks good — ready to paste.</strong>')+'<br>'+ok.map(x=>'✓ '+x).join('<br>');
+checks.innerHTML=(issues.length?'<strong>Fix these:</strong><br>'+issues.map(x=>'✗ '+x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))).join('<br>'):'<strong>Looks good — ready to paste.</strong>')+'<br>'+ok.map(x=>'✓ '+x).join('<br>');
 outp.value=rows.map(r=>fm(r[0],long)+' '+r[1]).join('\\n')}
 [inp,vl].forEach(e=>e.addEventListener('input',go));cp.onclick=()=>navigator.clipboard.writeText(outp.value);
 document.getElementById('clear').onclick=()=>{inp.value='';go();inp.focus()};
@@ -530,7 +532,7 @@ for(const b of blocks(inp.value)){{const lines=b.split('\\n'),i=lines.findIndex(
 const ts=[];TS.lastIndex=0;let q;while((q=TS.exec(lines[i]))&&ts.length<2)ts.push(toMs(q[1],q[2],q[3],q[4]));if(ts.length<2)continue;
 const txt=lines.slice(i+1).map(l=>l.replace(/<[^>]+>/g,''));const chars=txt.join(' ').length,dur=(ts[1]-ts[0])/1000;
 const c=dur>0?chars/dur:Infinity,long=Math.max(...txt.map(l=>l.length)),probs=[];
-if(c>maxc)probs.push(`${{c===Infinity?'∞':c.toFixed(1)}} CPS`);if(long>maxl)probs.push(`line of ${{long}} chars`);if(txt.length>2)probs.push(txt.length+' lines');
+if(dur<=0)probs.push('Invalid timing: end must be after start');else if(c>maxc)probs.push(`${{c===Infinity?'∞':c.toFixed(1)}} CPS`);if(long>maxl)probs.push(`line of ${{long}} chars`);if(txt.length>2)probs.push(txt.length+' lines');
 if(probs.length)bad.push(`<li><strong>${{fromMs(ts[0],',')}}</strong> — ${{probs.join(', ')}}<br><small>${{esc(txt.join(' / '))}}</small></li>`)}}
 sum.innerHTML=n?`<span class="big">${{bad.length}} of ${{n}} cues flagged</span>`:'Paste SRT or VTT subtitles above to check reading speed.';
 list.innerHTML=bad.length?'<ul>'+bad.join('')+'</ul>':''}}

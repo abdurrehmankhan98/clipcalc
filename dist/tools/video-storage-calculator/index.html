@@ -43,7 +43,7 @@
 <label>Unit<select id="cu"><option value="1">GB</option><option value="1000">TB</option></select></label>
 <label>Bitrate (Mbps)<input type="number" id="br" min="0" step="0.1" value="100"></label></div>
 <div class="presets" id="pre"></div>
-<label>Space to keep free (%)<input type="number" id="free" min="0" max="50" value="5"></label>
+<label>Space to keep free (%)<input type="number" id="free" min="0" max="100" value="5"></label>
 <div class="result" id="out"></div>
 </div>
 <h2>How it works</h2>
@@ -67,8 +67,8 @@
 <script>
 [25,50,100,150,200,400].forEach(b=>{const x=document.createElement('button');x.textContent=b+' Mbps';x.onclick=()=>{br.value=b;calc()};pre.appendChild(x)});
 function hm(s){const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+' h '+String(m).padStart(2,'0')+' min'}
-function calc(){const gb=(+cap.value||0)*(+cu.value)*(1-(+free.value||0)/100),b=+br.value||0;
-if(!(gb>0&&b>0)){out.textContent='Enter a capacity and bitrate.';return}
+function calc(){if(!Number.isFinite(+free.value)||+free.value<0||+free.value>100){out.textContent='Space to keep free must be between 0% and 100%.';return}const gb=(+cap.value||0)*(+cu.value)*(1-(+free.value||0)/100),b=+br.value||0;
+if(!(gb>=0&&b>0)){out.textContent='Enter a capacity and bitrate.';return}
 const s=gb*8000/b;out.innerHTML=`<span class="big">${hm(s)}</span> of footage at ${b} Mbps · ${(b/8*60/1000).toFixed(2)} GB per minute<br><small>Usable space ${gb.toLocaleString(undefined,{maximumFractionDigits:1})} GB</small>`}
 document.querySelectorAll('input,select').forEach(i=>i.addEventListener('input',calc));calc();
 </script>

@@ -46,8 +46,8 @@
 <label>Hours<input type="number" id="h" min="0" value="0"></label>
 <label>Minutes<input type="number" id="m" min="0" value="10"></label>
 <label>Seconds<input type="number" id="s" min="0" value="0"></label></div>
-<label>Safety margin for container overhead (%)<input type="number" id="ov" min="0" max="20" value="3"></label>
-<div class="result" id="out"></div>
+<label>Safety margin for container overhead (%)<input type="number" id="ov" min="0" max="99.99" step="any" aria-describedby="ov-error" value="3"></label>
+<p id="ov-error" role="alert"></p><div class="result" id="out"></div>
 </div>
 <h2>How it works</h2>
 <p class="formula">Video kbps = (target MB × 8000 ÷ seconds) − audio kbps</p>
@@ -74,7 +74,7 @@
 <script>
 function secs(){return (+h.value||0)*3600+(+m.value||0)*60+(+s.value||0)}
 function fmt(n,d=0){return n.toLocaleString(undefined,{maximumFractionDigits:d})}
-function calc(){const mb=(+ts.value||0)*(+tu.value)*(1-(+ov.value||0)/100),t=secs();
+function calc(){const error=document.getElementById('ov-error');const invalid=!Number.isFinite(+ov.value)||+ov.value<0||+ov.value>=100;error.textContent=invalid?'Safety margin must be at least 0% and below 100%.':'';ov.setAttribute('aria-invalid',String(invalid));if(invalid){out.textContent='';return}const mb=(+ts.value||0)*(+tu.value)*(1-(+ov.value||0)/100),t=secs();
 if(t<=0){out.textContent='Enter a duration.';return}
 const total=mb*8000/t,v=total-(+ab.value||0);
 out.innerHTML=v<=0?'Target is too small for that length even before video — lower the audio bitrate or raise the size.':

@@ -46,7 +46,7 @@
 <label>Video length (optional, mm:ss or h:mm:ss)<input id="vl" placeholder="12:30" value="12:30"></label>
 <div class="result" id="checks"></div>
 <textarea id="outp" rows="9" readonly></textarea>
-<button id="cp" class="primary">Copy chapters</button><button id="clear">Clear</button>
+<button id="cp" class="primary">Copy chapters</button><button id="clear">Clear chapters</button>
 </div>
 <h2>YouTube's chapter requirements</h2>
 <ul>
@@ -70,17 +70,17 @@
   <p class="muted">© 2026 ClipCalc (www.clipcalc.com). Not affiliated with the ClipCalc iOS app.</p>
 </div></footer>
 <script>
-function ps(t){const p=t.split(':').map(Number);if(p.some(isNaN)||p.length<2||p.length>3)return null;return p.reduce((a,b)=>a*60+b,0)}
+function ps(t){if(!/^\d+(?::\d{2}){1,2}$/.test(t))return null;const p=t.split(':').map(Number);if(p.slice(1).some(x=>x>59))return null;if(p.some(isNaN)||p.length<2||p.length>3)return null;return p.reduce((a,b)=>a*60+b,0)}
 function fm(s,long){const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=String(s%60).padStart(2,'0');return long?h+':'+String(m).padStart(2,'0')+':'+ss:m+':'+ss}
-function go(){const rows=[];for(const line of inp.value.split('\n')){const m=line.trim().match(/^\(?((?:\d{1,2}:)?\d{1,2}:\d{2})\)?\s*[-–—:|]?\s*(.*)$/);if(m){const s=ps(m[1]);if(s!==null)rows.push([s,m[2].trim()||'Untitled'])}}
+function go(){const warnings=[],rows=[];for(const line of inp.value.split('\n')){const m=line.trim().match(/^\(?((?:\d{1,2}:)?\d{1,2}:\d{2})\)?\s*[-–—:|]?\s*(.*)$/);if(m){const s=ps(m[1]);if(s!==null){rows.push([s,m[2].trim()||'Untitled']);if(!m[2].trim())warnings.push('Missing chapter title at '+m[1]+' (shown as Untitled).')}else warnings.push('Invalid timestamp '+m[1]+': minutes and seconds must be 00–59.')}}
 rows.sort((a,b)=>a[0]-b[0]);const len=vl.value.trim()?ps(vl.value.trim()):null;const long=rows.some(r=>r[0]>=3600)||(len&&len>=3600);
-const issues=[],ok=[];
+const issues=[...warnings],ok=[];if(vl.value.trim()&&len===null)issues.push('Invalid video length. Use mm:ss or h:mm:ss with minutes and seconds 00–59.');
 if(!rows.length){checks.textContent='Paste your timestamps above, one per line (e.g. 0:00 Intro).';outp.value='';return}
 rows[0][0]===0?ok.push('Starts at 0:00'):issues.push('First chapter must start at 0:00 (yours starts at '+fm(rows[0][0])+')');
 rows.length>=3?ok.push(rows.length+' chapters (minimum 3)'):issues.push('Only '+rows.length+' chapter(s) — YouTube needs at least 3');
 rows.forEach((r,i)=>{const end=i<rows.length-1?rows[i+1][0]:len;if(end!=null&&end-r[0]<10)issues.push(`"${r[1]}" is ${end-r[0]} s long — chapters must be at least 10 s`)});
 if(len!=null&&rows[rows.length-1][0]>=len)issues.push('A chapter starts after the end of the video');
-checks.innerHTML=(issues.length?'<strong>Fix these:</strong><br>'+issues.map(x=>'✗ '+x).join('<br>'):'<strong>Looks good — ready to paste.</strong>')+'<br>'+ok.map(x=>'✓ '+x).join('<br>');
+checks.innerHTML=(issues.length?'<strong>Fix these:</strong><br>'+issues.map(x=>'✗ '+x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))).join('<br>'):'<strong>Looks good — ready to paste.</strong>')+'<br>'+ok.map(x=>'✓ '+x).join('<br>');
 outp.value=rows.map(r=>fm(r[0],long)+' '+r[1]).join('\n')}
 [inp,vl].forEach(e=>e.addEventListener('input',go));cp.onclick=()=>navigator.clipboard.writeText(outp.value);
 document.getElementById('clear').onclick=()=>{inp.value='';go();inp.focus()};

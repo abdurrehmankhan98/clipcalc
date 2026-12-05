@@ -70,7 +70,7 @@
 <script>
 function secs(){return (+h.value||0)*3600+(+m.value||0)*60+(+s.value||0)}
 function fmt(n,d=1){return n.toLocaleString(undefined,{maximumFractionDigits:d})}
-function calc(){const k=(+vb.value||0)*1000+(+ab.value||0),t=secs(),bytes=k*1000*t/8;
+function calc(){if([vb,ab,h,m,s].some(e=>!Number.isFinite(+e.value)||+e.value<0)){out.textContent='Bitrates and duration must be non-negative.';return}const k=(+vb.value||0)*1000+(+ab.value||0),t=secs(),bytes=k*1000*t/8;
 out.innerHTML=t<=0?'Enter a duration.':`<span class="big">${fmt(bytes/1e6)} MB</span> ${fmt(bytes/1e9,2)} GB · ${fmt(bytes/1048576)} MiB (as shown in Windows)<br><small>Total bitrate ${fmt(k,0)} kbps over ${fmt(t,0)} seconds</small>`}
 document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
 </script>
